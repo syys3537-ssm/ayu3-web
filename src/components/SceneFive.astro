@@ -5,7 +5,7 @@
  * その日の断片が1枚ずつ現れる（pinned・main.tsが進行を制御）。
  */
 import { withBase } from '../lib/site';
-import { MOMENTS } from '../lib/moments';
+import { WOMAN_DAY } from '../lib/moments';
 ---
 
 <section class="five" data-progress="dots" data-pin aria-labelledby="h-five">
@@ -14,7 +14,7 @@ import { MOMENTS } from '../lib/moments';
     <h2 class="headline" id="h-five" data-reveal>今日は、何を残す？</h2>
 
     <div class="dots" data-reveal role="img" aria-label="今日の5つの点。撮るたびにひとつ灯る">
-      {MOMENTS.map(() => <span class="dot" />)}
+      {WOMAN_DAY.map(() => <span class="dot" />)}
       {/* 既定値はno-js用の完成形。JSがスクロールに応じて書き換える */}
       <span class="count num" data-count aria-hidden="true">5 / 5</span>
     </div>
@@ -22,7 +22,7 @@ import { MOMENTS } from '../lib/moments';
     <div class="moments-wrap">
       <ul class="moments" data-moments>
         {
-          MOMENTS.map((m) => (
+          WOMAN_DAY.map((m) => (
             <li class="moment">
               <picture>
                 <source srcset={withBase(`media/${m.id}-480w.avif`)} type="image/avif" />

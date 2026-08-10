@@ -26,12 +26,19 @@ photo() { # $1=src $2=名前 $3=幅
   jpegq "$TMP/$2.png" "$OUT/$2-${w}w.jpg" 72
 }
 
-# 5つの瞬間（朝→昼→午後→夕→夜）。割り当ての判断は docs/DESIGN.md 参照
-photo "$SRC/photo/Women_1.PNG" moment-1 480 # 8:12  朝の支度
-photo "$SRC/photo/Women_3.PNG" moment-2 480 # 12:47 窓際のカフェ
-photo "$SRC/photo/Man_1.PNG"   moment-3 480 # 15:03 午後のデスク
-photo "$SRC/photo/Man_3.PNG"   moment-4 480 # 17:31 夕方の公園
-photo "$SRC/photo/Women_5.PNG" moment-5 480 # 21:26 夜の読書
+# ペルソナは混ぜない（ストアスクショと同じ作法）。
+# シーン3 = 女性の1日、シーン4のフィルム = 男性の1日。判断は docs/DESIGN.md 参照
+photo "$SRC/photo/Women_1.PNG" woman-1 480 # 8:12  朝の支度
+photo "$SRC/photo/Women_2.PNG" woman-2 480 # 10:31 鏡の前で
+photo "$SRC/photo/Women_3.PNG" woman-3 480 # 12:47 窓際のカフェ
+photo "$SRC/photo/Women_4.PNG" woman-4 480 # 19:07 乾杯の夜
+photo "$SRC/photo/Women_5.PNG" woman-5 480 # 21:26 夜の読書
+
+photo "$SRC/photo/Man_2.PNG"   man-1 480 # 9:12  朝、机に向かう
+photo "$SRC/photo/Man_1.PNG"   man-2 480 # 11:26 コーヒーをもう一杯
+photo "$SRC/photo/Man_3.PNG"   man-3 480 # 17:31 夕方の公園
+photo "$SRC/photo/Man_4.PNG"   man-4 480 # 19:41 焚き火を囲む
+photo "$SRC/photo/Man_5.PNG"   man-5 480 # 21:54 夜の趣味部屋
 
 # ---- 3秒クリップ（シーン2）: 実アプリのシードクリップと同じ「ごくゆっくり寄る」----
 # 941×1672 → 720×1280 / 3.0s / 1.00→1.04ズーム / H.264（アプリ実測の~2Mbps帯に合わせる）

@@ -1,13 +1,14 @@
 ---
 /**
  * Scene 4 — 毎日が、1本の映画に。
- * シーン3で選ばれた5つの断片が、切れ目のない1本のフィルムになって
+ * 別のユーザー（男性ペルソナ）の同じ日が、切れ目のない1本のフィルムになって
  * スクロールに合わせて流れていく（pinned・進行はmain.ts）。
+ * ペルソナを混ぜないのはストアスクショと同じ作法（シーン3は女性の1日）。
  * 日付・時刻の載せ方はアプリのリールの規則に従う:
  * 「日付の変わり目の1本目に日付、2時間以上あいたら時刻だけ」。
  */
 import { withBase } from '../lib/site';
-import { MOMENTS } from '../lib/moments';
+import { MAN_DAY } from '../lib/moments';
 ---
 
 <section class="filmscene" data-progress="film" data-pin aria-labelledby="h-film">
@@ -18,7 +19,7 @@ import { MOMENTS } from '../lib/moments';
     <div class="film-wrap" data-reveal>
       <div class="film" data-strip>
         {
-          MOMENTS.map((m, i) => (
+          MAN_DAY.map((m, i) => (
             <figure class="frame">
               <picture>
                 <source srcset={withBase(`media/${m.id}-480w.avif`)} type="image/avif" />
