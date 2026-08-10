@@ -3,34 +3,42 @@
  * Scene 8 — 終幕。静かに終える。
  * アイコン・タグライン・App Store。プライバシーへの一行はアプリの実仕様。
  */
-import { TAGLINE, APP_STORE_URL, PRIVACY_URL, withBase } from '../lib/site';
+import { APP_STORE_URL, PRIVACY_URL, withBase } from '../lib/site';
+import { COPY, type Lang } from '../lib/copy';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ja' } = Astro.props;
+const t = COPY[lang].end;
+const sw = COPY[lang].langSwitch;
 ---
 
 <section class="scene end" aria-labelledby="h-end">
   <img
     class="icon"
     src={withBase('media/app-icon-232.png')}
-    alt="AYU3のアプリアイコン"
+    alt={t.iconAlt}
     width="116"
     height="116"
     loading="lazy"
     decoding="async"
     data-reveal
   />
-  <p class="memory mincho" data-reveal>何気ない今日も、いつか大切な記憶になる。</p>
-  <h2 class="headline" id="h-end" data-reveal>{TAGLINE}</h2>
+  <p class="memory mincho" data-reveal>{t.memory}</p>
+  <h2 class="headline" id="h-end" data-reveal>{t.headline}</h2>
 
-  <a class="cta" href={APP_STORE_URL} data-reveal>
-    App&nbsp;Store で手に入れる
-  </a>
-  <p class="fine" data-reveal>iPhone向け・無料（AYU3 Plusはアプリ内購入）</p>
+  <a class="cta" href={APP_STORE_URL} data-reveal>{t.cta}</a>
+  <p class="fine" data-reveal>{t.fine}</p>
 
   <footer class="foot">
-    <p class="privacy">記録はすべて端末の中。アカウントもサーバーもありません。</p>
-    <nav aria-label="関連リンク">
-      <a href={PRIVACY_URL}>プライバシーポリシー</a>
+    <p class="privacy">{t.privacy}</p>
+    <nav aria-label={t.navAria}>
+      <a href={PRIVACY_URL}>{t.privacyLink}</a>
       <span aria-hidden="true">/</span>
-      <a href={PRIVACY_URL}>サポート</a>
+      <a href={PRIVACY_URL}>{t.supportLink}</a>
+      <span aria-hidden="true">/</span>
+      <a href={withBase(sw.href)} hreflang={sw.hrefLang} rel="alternate">{sw.label}</a>
     </nav>
     <p class="copy num">© 2026 Susumu Yamane</p>
   </footer>
@@ -54,6 +62,9 @@ import { TAGLINE, APP_STORE_URL, PRIVACY_URL, withBase } from '../lib/site';
     color: var(--paper-70);
     margin-bottom: 1.3rem;
   }
+  :global(html[lang='en']) .memory {
+    letter-spacing: 0.06em;
+  }
   .headline {
     font-size: clamp(1.6rem, 5vw, 2.4rem);
   }
@@ -71,6 +82,9 @@ import { TAGLINE, APP_STORE_URL, PRIVACY_URL, withBase } from '../lib/site';
       background var(--d-quick) var(--ease),
       color var(--d-quick) var(--ease),
       border-color var(--d-quick) var(--ease);
+  }
+  :global(html[lang='en']) .cta {
+    letter-spacing: 0.06em;
   }
   .cta:hover {
     background: var(--paper);

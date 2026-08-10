@@ -2,18 +2,25 @@
 /**
  * Scene 3 — 5つの瞬間。
  * アプリのホームと同じ「5つの点」の語彙。スクロールで点がひとつずつ灯り、
- * その日の断片が1枚ずつ現れる（pinned・main.tsが進行を制御）。
+ * その日の断片（女性ペルソナの1日）が1枚ずつ現れる（pinned・main.tsが進行を制御）。
  */
 import { withBase } from '../lib/site';
 import { WOMAN_DAY } from '../lib/moments';
+import { COPY, type Lang } from '../lib/copy';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ja' } = Astro.props;
+const t = COPY[lang].five;
 ---
 
 <section class="five" data-progress="dots" data-pin aria-labelledby="h-five">
   <div class="pin">
-    <p class="kicker" data-reveal>1日にとれるのは、5本まで</p>
-    <h2 class="headline" id="h-five" data-reveal>今日は、何を残す？</h2>
+    <p class="kicker" data-reveal>{t.kicker}</p>
+    <h2 class="headline" id="h-five" data-reveal>{t.headline[0]}</h2>
 
-    <div class="dots" data-reveal role="img" aria-label="今日の5つの点。撮るたびにひとつ灯る">
+    <div class="dots" data-reveal role="img" aria-label={t.dotsAria}>
       {WOMAN_DAY.map(() => <span class="dot" />)}
       {/* 既定値はno-js用の完成形。JSがスクロールに応じて書き換える */}
       <span class="count num" data-count aria-hidden="true">5 / 5</span>
@@ -28,7 +35,7 @@ import { WOMAN_DAY } from '../lib/moments';
                 <source srcset={withBase(`media/${m.id}-480w.avif`)} type="image/avif" />
                 <img
                   src={withBase(`media/${m.id}-480w.jpg`)}
-                  alt={m.alt}
+                  alt={m.alt[lang]}
                   width="480"
                   height="853"
                   loading="lazy"
@@ -43,8 +50,8 @@ import { WOMAN_DAY } from '../lib/moments';
     </div>
 
     <p class="note" data-reveal>
-      かぎりがあるから、なんでもない瞬間が選ばれていく。<br />
-      撮り逃した日を、責めたりはしない。
+      {t.body[0]}<br />
+      {t.body[1]}
     </p>
   </div>
 </section>

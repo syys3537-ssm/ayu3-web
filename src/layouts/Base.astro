@@ -1,18 +1,27 @@
 ---
 import '../styles/global.css';
-import { SITE_NAME, TAGLINE, DESCRIPTION, APP_STORE_URL, withBase } from '../lib/site';
+import { SITE_NAME, DESCRIPTION, APP_STORE_URL, withBase } from '../lib/site';
+import { COPY, type Lang } from '../lib/copy';
 
-const canonical = new URL(import.meta.env.BASE_URL, Astro.site).href;
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ja' } = Astro.props;
+const t = COPY[lang];
+
+const urlJa = new URL(import.meta.env.BASE_URL, Astro.site).href;
+const urlEn = new URL(withBase('en/'), Astro.site).href;
+const canonical = lang === 'ja' ? urlJa : urlEn;
 const ogImage = new URL(withBase('ogp.png'), Astro.site).href;
 
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'SoftwareApplication',
   name: SITE_NAME,
-  description: DESCRIPTION,
+  description: lang === 'ja' ? DESCRIPTION : t.meta.description,
   operatingSystem: 'iOS',
   applicationCategory: 'MultimediaApplication',
-  inLanguage: 'ja',
+  inLanguage: lang,
   url: canonical,
   image: new URL(withBase('media/app-icon-512.png'), Astro.site).href,
   installUrl: APP_STORE_URL,
@@ -21,13 +30,16 @@ const jsonLd = {
 ---
 
 <!doctype html>
-<html lang="ja" class="no-js">
+<html lang={lang} class="no-js">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{SITE_NAME} — {TAGLINE} 編集なしの3秒動画日記</title>
-    <meta name="description" content={DESCRIPTION} />
+    <title>{t.meta.title}</title>
+    <meta name="description" content={t.meta.description} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="ja" href={urlJa} />
+    <link rel="alternate" hreflang="en" href={urlEn} />
+    <link rel="alternate" hreflang="x-default" href={urlJa} />
     <meta name="theme-color" content="#0B0A09" />
 
     <link rel="icon" href={withBase('favicon.png')} type="image/png" />
@@ -35,16 +47,17 @@ const jsonLd = {
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
-    <meta property="og:title" content={`${SITE_NAME} — ${TAGLINE}`} />
-    <meta property="og:description" content={DESCRIPTION} />
+    <meta property="og:title" content={t.meta.title} />
+    <meta property="og:description" content={t.meta.description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:locale" content={lang === 'ja' ? 'ja_JP' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'ja' ? 'en_US' : 'ja_JP'} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={`${SITE_NAME} — ${TAGLINE}`} />
-    <meta name="twitter:description" content={DESCRIPTION} />
+    <meta name="twitter:title" content={t.meta.title} />
+    <meta name="twitter:description" content={t.meta.description} />
     <meta name="twitter:image" content={ogImage} />
 
     <link
@@ -65,7 +78,7 @@ const jsonLd = {
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#main">本文へスキップ</a>
+    <a class="skip-link" href="#main">{t.skipLink}</a>
     <slot />
   </body>
 </html>

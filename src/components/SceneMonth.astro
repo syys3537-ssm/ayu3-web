@@ -6,6 +6,13 @@
  * グレーアウトも×もストリークも無い（「空の日を責めない」）。
  * スクロールに合わせて日が満ちていく（main.ts）。
  */
+import { COPY, type Lang } from '../lib/copy';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ja' } = Astro.props;
+const t = COPY[lang].month;
 
 // 2026年8月: 1日は土曜はじまり。7日までが「これまで」で、点の数は日ごとの記録数
 const RECORDED: Record<number, number> = { 1: 1, 2: 2, 3: 1, 4: 3, 5: 2, 6: 1, 7: 5 };
@@ -16,13 +23,13 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 ---
 
 <section class="scene month" data-progress="days" aria-labelledby="h-month">
-  <p class="kicker" data-reveal>動画が、日記になる</p>
+  <p class="kicker" data-reveal>{t.kicker}</p>
   <h2 class="headline" id="h-month" data-reveal>
-    今日の3秒は、<br class="sp" />今日しか撮れない。
+    {t.headline[0]}<br class="sp" />{t.headline[1]}
   </h2>
 
   <div class="cal" data-reveal>
-    <p class="cal-title mincho">2026年8月</p>
+    <p class="cal-title mincho">{t.calTitle}</p>
     <div class="grid" aria-hidden="true">
       {WEEKDAYS.map((w) => <span class="wd num">{w}</span>)}
       {Array.from({ length: LEAD }).map(() => <span class="cell empty" />)}
@@ -45,14 +52,12 @@ const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
         ))
       }
     </div>
-    <p class="visually-hidden">
-      2026年8月のカレンダー。撮った日にだけ、その日の記録の数だけ琥珀色の点が灯る。
-    </p>
+    <p class="visually-hidden">{t.calDescription}</p>
   </div>
 
   <p class="note" data-reveal>
-    カレンダーから日を選べば、その日がひとつづきに再生。<br />
-    1か月をまとめれば、あなたの短編映画になる。
+    {t.body[0]}<br />
+    {t.body[1]}
   </p>
 </section>
 

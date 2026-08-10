@@ -4,6 +4,10 @@ iOSアプリ「AYU3」（3秒動画日記）の公式サイト。
 アプリの「記憶の暗室」デザイン言語をそのままWebに翻訳した、
 スクロールで「3秒 → 5つの瞬間 → 1日 → 1か月 → 思い出」と時間が積み重なる1ページ構成。
 
+日本語（`/`）と英語（`/en/`）の2言語。コピーは `src/lib/copy.ts` に集約してあり、
+英語は新規に書かず**出荷済みの英語**（アプリ内ローカリゼーション・App Store説明文・
+ストアスライド）を正としている。hreflang・OGPロケール・sitemapも2言語対応。
+
 デザインの判断記録は [docs/DESIGN.md](docs/DESIGN.md)、
 最終スクリーンショットは [docs/screenshots/](docs/screenshots/) にある。
 
@@ -67,7 +71,6 @@ scripts/subset-font.sh <ShipporiMincho-Regular.ttf>  # 見出しフォントの�
 - 実機で撮影した本物の3秒クリップ（mp4）数本
   — 現在は写真からの擬似クリップ1本。差し替えるなら `public/media/clip-yoru.mp4`
   と同じ 720×1280 / 3.0s / H.264 で
-- 英語ページを作る場合は `store_screenshots/public/screenshots-en-*` が流用可能
 
 ## 公開までに人間がやること
 

@@ -5,11 +5,20 @@
  * 動画は保存通信量・自動再生設定・reduced motion を尊重して制御する（main.ts）。
  */
 import { withBase } from '../lib/site';
+import { COPY, type Lang } from '../lib/copy';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ja' } = Astro.props;
+const t = COPY[lang].clip;
 ---
 
 <section class="scene" aria-labelledby="h-clip">
-  <p class="kicker" data-reveal>編集なしの3秒動画日記</p>
-  <h2 class="headline" id="h-clip" data-reveal>残したい瞬間だけ、<br class="sp" />3秒。</h2>
+  <p class="kicker" data-reveal>{t.kicker}</p>
+  <h2 class="headline" id="h-clip" data-reveal>
+    {t.headline[0]}<br class="sp" />{t.headline[1]}
+  </h2>
 
   <figure class="clip" data-reveal>
     <video
@@ -21,7 +30,7 @@ import { withBase } from '../lib/site';
       poster={withBase('media/clip-yoru-poster.jpg')}
       width="720"
       height="1280"
-      aria-label="3秒のクリップの例。夜のソファで本を読んでいる手元"
+      aria-label={t.videoAria}
     >
       <source src={withBase('media/clip-yoru.mp4')} type="video/mp4" />
     </video>
@@ -33,8 +42,8 @@ import { withBase } from '../lib/site';
   </figure>
 
   <p class="note" data-reveal>
-    長く残さなくていい。編集も、保存ボタンもいらない。<br />
-    撮ったら、その場でおしまい。
+    {t.body[0]}<br />
+    {t.body[1]}
   </p>
 </section>
 

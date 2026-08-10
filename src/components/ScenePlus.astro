@@ -4,15 +4,17 @@
  * ●●●●●が★★★★★へ静かに増える。売り込まない。カウントダウンも割引演出もしない。
  * 機能・価格・文言はアプリのPaywall（PlusView）の実物に合わせている。
  */
-const FEATURES = [
-  { name: '1日の記録', value: '10本まで' },
-  { name: '仕上がり', value: 'あとから変更できる' },
-  { name: 'リール', value: '期間を選んでつくれる' },
-];
+import { COPY, type Lang } from '../lib/copy';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ja' } = Astro.props;
+const t = COPY[lang].plus;
 ---
 
 <section class="scene plus" aria-labelledby="h-plus">
-  <div class="marks" data-reveal role="img" aria-label="5つの点に、5つの星が加わる">
+  <div class="marks" data-reveal role="img" aria-label={t.marksAria}>
     {Array.from({ length: 5 }).map(() => <span class="dot" />)}
     {
       Array.from({ length: 5 }).map((_, i) => (
@@ -33,12 +35,12 @@ const FEATURES = [
     }
   </div>
 
-  <p class="kicker" data-reveal>AYU3 Plus</p>
-  <h2 class="headline" id="h-plus" data-reveal>もっと残したい日もある。</h2>
+  <p class="kicker" data-reveal>{t.kicker}</p>
+  <h2 class="headline" id="h-plus" data-reveal>{t.headline[0]}</h2>
 
   <dl class="features" data-reveal>
     {
-      FEATURES.map((f) => (
+      t.features.map((f) => (
         <div class="row">
           <dt>{f.name}</dt>
           <dd>{f.value}</dd>
@@ -48,11 +50,11 @@ const FEATURES = [
   </dl>
 
   <p class="price" data-reveal>
-    <span class="amount num">¥2,800</span><span class="once">・一度きり</span>
+    <span class="amount num">{t.price}</span><span class="once">{t.once}</span>
   </p>
   <p class="note small" data-reveal>
-    サブスクリプションではありません。ファミリー共有に対応。<br />
-    無料のまま、ずっと使えます。Plusは、もっと残したい人のための拡張です。
+    {t.small[0]}<br />
+    {t.small[1]}
   </p>
 </section>
 

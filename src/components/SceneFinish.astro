@@ -4,20 +4,26 @@
  * 同じ1本が静かに別の表情になる。画像はアプリ本体のエフェクトエンジンで
  * 生成された実物（store_screenshots のエフェクト帯を分割したもの）。
  * 切り替えはmain.tsが3秒周期で行う。reduced motionでは4枚を並べて見せる。
+ * エフェクト名はアプリの表示名（Localizable.xcstrings）に一致させる。
  */
 import { withBase } from '../lib/site';
+import { COPY, type Lang } from '../lib/copy';
 
-const FINISHES = [
-  { id: 'effect-0', name: 'そのまま' },
-  { id: 'effect-1', name: 'あたたかい記憶' },
-  { id: 'effect-2', name: 'モノクロ' },
-  { id: 'effect-3', name: 'セピア' },
-];
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ja' } = Astro.props;
+const t = COPY[lang].finish;
+const FINISHES = t.names.map((name, i) => ({
+  id: `effect-${i}`,
+  name,
+  alt: lang === 'ja' ? `${t.altPrefix}「${name}」を当てた同じクリップ` : `${t.altPrefix} “${name}”`,
+}));
 ---
 
 <section class="scene finish" aria-labelledby="h-finish">
-  <p class="kicker" data-reveal>エフェクトは自動・毎回抽選</p>
-  <h2 class="headline" id="h-finish" data-reveal>開くまで、わからない。</h2>
+  <p class="kicker" data-reveal>{t.kicker}</p>
+  <h2 class="headline" id="h-finish" data-reveal>{t.headline[0]}</h2>
 
   <div class="stage" data-finishes data-reveal>
     <div class="stack">
@@ -28,7 +34,7 @@ const FINISHES = [
               <source srcset={withBase(`media/${f.id}.avif`)} type="image/avif" />
               <img
                 src={withBase(`media/${f.id}.jpg`)}
-                alt={`仕上がり「${f.name}」を当てた同じクリップ`}
+                alt={f.alt}
                 width="400"
                 height="706"
                 loading="lazy"
@@ -43,9 +49,9 @@ const FINISHES = [
   </div>
 
   <p class="note" data-reveal>
-    明るさや時間帯に合わせて、仕上がりは自動で決まる。<br />
-    夜の帰り道、昼のひだまり、いつかのセピア。<br />
-    同じ毎日が、すこしずつ違う顔で残っていく。
+    {t.body[0]}<br />
+    {t.body[1]}<br />
+    {t.body[2]}
   </p>
 </section>
 
@@ -80,6 +86,9 @@ const FINISHES = [
     letter-spacing: 0.16em;
     color: var(--amber);
     white-space: nowrap;
+  }
+  :global(html[lang='en']) .name {
+    letter-spacing: 0.1em;
   }
 
   /* reduced motion / no-js — 切り替えの代わりに4枚を静かに並べる */

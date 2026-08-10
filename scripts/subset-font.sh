@@ -16,7 +16,7 @@ trap 'rm -rf "$TMP"' EXIT
 cat "$ROOT"/src/components/*.astro "$ROOT"/src/lib/*.ts "$ROOT"/src/layouts/Base.astro |
   python3 -c "
 import sys, string
-chars = set(sys.stdin.read()) | set(string.printable) | set('。、・？！「」〜ー ¥×→©0123456789：／')
+chars = set(sys.stdin.read()) | set(string.printable) | set('。、・？！「」〜ー ¥×→©0123456789：／ ’‘“”·—–')
 sys.stdout.write(''.join(sorted(c for c in chars if not c.isspace() or c == ' ')))
 " > "$TMP/chars.txt"
 

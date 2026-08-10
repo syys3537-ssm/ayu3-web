@@ -9,12 +9,19 @@
  */
 import { withBase } from '../lib/site';
 import { MAN_DAY } from '../lib/moments';
+import { COPY, type Lang } from '../lib/copy';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ja' } = Astro.props;
+const t = COPY[lang].film;
 ---
 
 <section class="filmscene" data-progress="film" data-pin aria-labelledby="h-film">
   <div class="pin">
-    <p class="kicker" data-reveal>3秒 × 5本が、ひと続きに</p>
-    <h2 class="headline" id="h-film" data-reveal>毎日が、1本の映画に。</h2>
+    <p class="kicker" data-reveal>{t.kicker}</p>
+    <h2 class="headline" id="h-film" data-reveal>{t.headline[0]}</h2>
 
     <div class="film-wrap" data-reveal>
       <div class="film" data-strip>
@@ -25,7 +32,7 @@ import { MAN_DAY } from '../lib/moments';
                 <source srcset={withBase(`media/${m.id}-480w.avif`)} type="image/avif" />
                 <img
                   src={withBase(`media/${m.id}-480w.jpg`)}
-                  alt={m.alt}
+                  alt={m.alt[lang]}
                   width="480"
                   height="853"
                   loading="lazy"
@@ -40,8 +47,8 @@ import { MAN_DAY } from '../lib/moments';
     </div>
 
     <p class="note" data-reveal>
-      つなぎ合わせるのは、アプリの仕事。<br />
-      3日つづけると、はじめての1本ができあがる。
+      {t.body[0]}<br />
+      {t.body[1]}
     </p>
   </div>
 </section>

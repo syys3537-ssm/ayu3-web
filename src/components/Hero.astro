@@ -5,10 +5,20 @@
  * 墨 → 赤い点が灯る → 「3」のグリフとワードマーク → ひと呼吸。
  * 点はその後もアプリの録画ボタンと同じ3秒周期で呼吸を続ける。
  */
-import { TAGLINE, withBase } from '../lib/site';
+import { withBase } from '../lib/site';
+import { COPY, type Lang } from '../lib/copy';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ja' } = Astro.props;
+const t = COPY[lang];
 ---
 
-<header class="hero" aria-label={`AYU3 — ${TAGLINE}`}>
+<header class="hero" aria-label={t.hero.ariaLabel}>
+  <a class="lang" href={withBase(t.langSwitch.href)} hreflang={t.langSwitch.hrefLang} rel="alternate">
+    {t.langSwitch.label}
+  </a>
   <div class="brand" aria-hidden="true">
     <img
       class="glyph"
@@ -27,8 +37,8 @@ import { TAGLINE, withBase } from '../lib/site';
       fetchpriority="high"
     />
   </div>
-  <h1 class="tagline mincho">{TAGLINE}</h1>
-  <p class="sub">編集なしの、3秒動画日記。</p>
+  <h1 class="tagline mincho">{t.hero.tagline}</h1>
+  <p class="sub">{t.hero.sub}</p>
   <div class="cue" aria-hidden="true"></div>
 </header>
 
@@ -42,6 +52,21 @@ import { TAGLINE, withBase } from '../lib/site';
     text-align: center;
     padding: 2rem 1.5rem 4rem;
     position: relative;
+  }
+
+  /* 言語切り替え — 右上に静かに置く */
+  .lang {
+    position: absolute;
+    top: 1.4rem;
+    right: 1.6rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    color: var(--paper-60);
+    text-decoration: none;
+    padding: 0.4rem 0.6rem;
+  }
+  .lang:hover {
+    color: var(--paper);
   }
 
   .brand {
@@ -77,8 +102,13 @@ import { TAGLINE, withBase } from '../lib/site';
     margin-top: 2.2rem;
     font-size: clamp(1.35rem, 4.6vw, 1.9rem);
     letter-spacing: 0.14em;
+    text-wrap: balance;
     opacity: 0;
     animation: fade var(--d-long) var(--ease) 1.4s forwards;
+  }
+  /* 欧文はJAほど字間を空けない */
+  :global(html[lang='en']) .tagline {
+    letter-spacing: 0.04em;
   }
   .sub {
     margin-top: 0.9rem;
@@ -87,6 +117,9 @@ import { TAGLINE, withBase } from '../lib/site';
     color: var(--paper-70);
     opacity: 0;
     animation: fade var(--d-long) var(--ease) 1.9s forwards;
+  }
+  :global(html[lang='en']) .sub {
+    letter-spacing: 0.08em;
   }
 
   /* 下への合図 — 細い糸が静かに伸縮する */
