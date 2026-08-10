@@ -1,0 +1,102 @@
+---
+/**
+ * Scene 2 — 3秒だけ。
+ * 縦の実クリップが1本。タイムコードが 00:01 → 00:03 と進む。
+ * 動画は保存通信量・自動再生設定・reduced motion を尊重して制御する（main.ts）。
+ */
+import { withBase } from '../lib/site';
+---
+
+<section class="scene" aria-labelledby="h-clip">
+  <p class="kicker" data-reveal>編集なしの3秒動画日記</p>
+  <h2 class="headline" id="h-clip" data-reveal>残したい瞬間だけ、<br class="sp" />3秒。</h2>
+
+  <figure class="clip" data-reveal>
+    <video
+      data-clip
+      muted
+      loop
+      playsinline
+      preload="none"
+      poster={withBase('media/clip-yoru-poster.jpg')}
+      width="720"
+      height="1280"
+      aria-label="3秒のクリップの例。夜のソファで本を読んでいる手元"
+    >
+      <source src={withBase('media/clip-yoru.mp4')} type="video/mp4" />
+    </video>
+    <figcaption class="tc">
+      <span class="rec" aria-hidden="true"></span>
+      <span class="num" data-timecode>00:03</span>
+    </figcaption>
+    <span class="sig mincho" aria-hidden="true">21:26</span>
+  </figure>
+
+  <p class="note" data-reveal>
+    長く残さなくていい。編集も、保存ボタンもいらない。<br />
+    撮ったら、その場でおしまい。
+  </p>
+</section>
+
+<style>
+  .clip {
+    position: relative;
+    width: min(66vw, 264px);
+    margin: 3.4rem 0 3rem;
+  }
+  .clip video {
+    border-radius: var(--radius);
+    background: var(--ink-2);
+  }
+
+  /* 撮影日時の署名 — アプリの「日付は、日記の署名」の作法 */
+  .sig {
+    position: absolute;
+    left: 1rem;
+    bottom: 0.85rem;
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
+    color: var(--paper-85);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tc {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.78rem;
+    color: var(--paper-70);
+    font-variant-numeric: tabular-nums;
+  }
+  .rec {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+  /* 再生中だけ点は呼吸する（JSが .playing を付ける） */
+  html.js .clip.playing .rec {
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  .sp {
+    display: none;
+  }
+  @media (max-width: 480px) {
+    .sp {
+      display: inline;
+    }
+  }
+</style>

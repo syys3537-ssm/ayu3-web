@@ -1,0 +1,81 @@
+#!/bin/bash
+# AYU3公式サイト 素材パイプライン
+# ../03sec の既存素材から、Web用に最適化した画像・動画を生成する。
+# 生成物はリポジトリにコミットする（ビルド時にffmpeg等を要求しないため）。
+#
+# 必要ツール: ffmpeg (libx264 / libsvtav1), sips (macOS標準)
+set -euo pipefail
+
+SRC="$(cd "$(dirname "$0")/../../03sec" && pwd)"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+OUT="$ROOT/public/media"
+PUB="$ROOT/public"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+mkdir -p "$OUT"
+
+avif() { ffmpeg -y -hide_banner -loglevel error -i "$1" -frames:v 1 -c:v libsvtav1 -crf "${3:-34}" -preset 4 -pix_fmt yuv420p "$2"; }
+jpegq() { sips -s format jpeg -s formatOptions "${3:-72}" "$1" --out "$2" >/dev/null; }
+
+# ---- 写真 → AVIF + JPEGフォールバック（幅480 = 表示幅の約2倍）----
+photo() { # $1=src $2=名前 $3=幅
+  local w="$3" h
+  h=$(( (w * 1672 + 470) / 941 )) # 941×1672 のアスペクトを維持
+  sips -z "$h" "$w" "$1" --out "$TMP/$2.png" >/dev/null
+  avif "$TMP/$2.png" "$OUT/$2-${w}w.avif" 33
+  jpegq "$TMP/$2.png" "$OUT/$2-${w}w.jpg" 72
+}
+
+# 5つの瞬間（朝→昼→午後→夕→夜）。割り当ての判断は docs/DESIGN.md 参照
+photo "$SRC/photo/Women_1.PNG" moment-1 480 # 8:12  朝の支度
+photo "$SRC/photo/Women_3.PNG" moment-2 480 # 12:47 窓際のカフェ
+photo "$SRC/photo/Man_1.PNG"   moment-3 480 # 15:03 午後のデスク
+photo "$SRC/photo/Man_3.PNG"   moment-4 480 # 17:31 夕方の公園
+photo "$SRC/photo/Women_5.PNG" moment-5 480 # 21:26 夜の読書
+
+# ---- 3秒クリップ（シーン2）: 実アプリのシードクリップと同じ「ごくゆっくり寄る」----
+# 941×1672 → 720×1280 / 3.0s / 1.00→1.04ズーム / H.264（アプリ実測の~2Mbps帯に合わせる）
+# zoompanは事前に2倍へ拡大してから使う（サブピクセルのガタつきを抑えるため）
+clip() { # $1=src $2=名前
+  ffmpeg -y -hide_banner -loglevel error -i "$1" \
+    -vf "scale=1440:2560:flags=lanczos,zoompan=z='1+0.04*on/89':d=90:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=720x1280:fps=30,format=yuv420p" \
+    -c:v libx264 -crf 23 -preset slow -movflags +faststart -an -t 3 "$OUT/$2.mp4"
+  # posterは表示幅(≈264px)の2倍で足りる。動画本体より軽くする
+  sips -z 960 540 "$1" --out "$TMP/$2-poster.png" >/dev/null
+  avif "$TMP/$2-poster.png" "$OUT/$2-poster.avif" 36
+  jpegq "$TMP/$2-poster.png" "$OUT/$2-poster.jpg" 60
+}
+clip "$SRC/photo/Women_5.PNG" clip-yoru
+
+# ---- エフェクト帯（アプリ実エンジンで生成された本物の仕上がり）を4枚に分割 ----
+# 1684×775 / フレーム幅400・間隔28。ラベル文字は自前で組むのでフレームのみ切り出す
+for i in 0 1 2 3; do
+  x=$((i * 428))
+  ffmpeg -y -hide_banner -loglevel error -i "$SRC/store_screenshots/public/effects-strip-woman.png" \
+    -vf "crop=400:706:$x:0" -frames:v 1 "$TMP/effect-$i.png"
+  avif "$TMP/effect-$i.png" "$OUT/effect-$i.avif" 32
+  jpegq "$TMP/effect-$i.png" "$OUT/effect-$i.jpg" 78
+done
+
+# ---- ブランド素材（白/赤 on 透過 → PNGのまま縮小。alpha付きAVIFは対応が割れるため）----
+sips -Z 640 "$SRC/App/Assets.xcassets/BrandGlyph.imageset/brandglyph.png" --out "$OUT/brand-glyph.png" >/dev/null
+sips -Z 512 "$SRC/App/Assets.xcassets/BrandDot.imageset/branddot.png" --out "$OUT/brand-dot.png" >/dev/null
+
+# ---- アイコン（favicon / apple-touch / 構造化データ用）----
+ICON="$SRC/store_screenshots/public/app-icon.png"
+sips -Z 180 "$ICON" --out "$PUB/apple-touch-icon.png" >/dev/null
+sips -Z 64  "$ICON" --out "$PUB/favicon.png" >/dev/null
+sips -Z 512 "$ICON" --out "$OUT/app-icon-512.png" >/dev/null
+sips -Z 232 "$ICON" --out "$OUT/app-icon-232.png" >/dev/null
+
+# ---- アプリ実画面（1320×2868 → 幅560表示の2倍強）----
+shot() { # $1=名前
+  sips -Z 1200 "$SRC/store_screenshots/public/screenshots-woman/$1.png" --out "$TMP/shot-$1.png" >/dev/null
+  avif "$TMP/shot-$1.png" "$OUT/app-$1.avif" 33
+  jpegq "$TMP/shot-$1.png" "$OUT/app-$1.jpg" 75
+}
+shot timeline
+shot home
+
+echo "done: $(ls "$OUT" | wc -l | tr -d ' ') files in public/media"
+du -sh "$OUT"

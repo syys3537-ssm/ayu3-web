@@ -1,0 +1,121 @@
+---
+/**
+ * Scene 8 — 終幕。静かに終える。
+ * アイコン・タグライン・App Store。プライバシーへの一行はアプリの実仕様。
+ */
+import { TAGLINE, APP_STORE_URL, PRIVACY_URL, withBase } from '../lib/site';
+---
+
+<section class="scene end" aria-labelledby="h-end">
+  <img
+    class="icon"
+    src={withBase('media/app-icon-232.png')}
+    alt="AYU3のアプリアイコン"
+    width="116"
+    height="116"
+    loading="lazy"
+    decoding="async"
+    data-reveal
+  />
+  <p class="memory mincho" data-reveal>何気ない今日も、いつか大切な記憶になる。</p>
+  <h2 class="headline" id="h-end" data-reveal>{TAGLINE}</h2>
+
+  <a class="cta" href={APP_STORE_URL} data-reveal>
+    App&nbsp;Store で手に入れる
+  </a>
+  <p class="fine" data-reveal>iPhone向け・無料（AYU3 Plusはアプリ内購入）</p>
+
+  <footer class="foot">
+    <p class="privacy">記録はすべて端末の中。アカウントもサーバーもありません。</p>
+    <nav aria-label="関連リンク">
+      <a href={PRIVACY_URL}>プライバシーポリシー</a>
+      <span aria-hidden="true">/</span>
+      <a href={PRIVACY_URL}>サポート</a>
+    </nav>
+    <p class="copy num">© 2026 Susumu Yamane</p>
+  </footer>
+</section>
+
+<style>
+  .end {
+    padding-bottom: 3rem;
+    min-height: 92svh;
+    justify-content: center;
+  }
+  .icon {
+    /* 墨地に墨のアイコンなので、縁でタイルの存在をほのめかす */
+    border-radius: 26px;
+    border: 1px solid var(--paper-08);
+    margin-bottom: 2.6rem;
+  }
+  .memory {
+    font-size: 0.95rem;
+    letter-spacing: 0.14em;
+    color: var(--paper-70);
+    margin-bottom: 1.3rem;
+  }
+  .headline {
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+  }
+
+  .cta {
+    margin-top: 3.2rem;
+    display: inline-block;
+    padding: 0.95rem 2.6rem;
+    border: 1px solid var(--paper-45);
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 0.95rem;
+    letter-spacing: 0.12em;
+    transition:
+      background var(--d-quick) var(--ease),
+      color var(--d-quick) var(--ease),
+      border-color var(--d-quick) var(--ease);
+  }
+  .cta:hover {
+    background: var(--paper);
+    color: var(--ink);
+    border-color: var(--paper);
+  }
+  .fine {
+    margin-top: 1.1rem;
+    font-size: 0.78rem;
+    color: var(--paper-60);
+    letter-spacing: 0.06em;
+  }
+
+  .foot {
+    margin-top: 7rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .privacy {
+    font-size: 0.78rem;
+    color: var(--paper-60);
+    letter-spacing: 0.08em;
+  }
+  .foot nav {
+    display: flex;
+    gap: 0.8rem;
+    font-size: 0.8rem;
+    color: var(--paper-60);
+  }
+  .foot nav a {
+    color: var(--paper-70);
+    text-decoration: none;
+    border-bottom: 1px solid var(--paper-25);
+    padding-bottom: 1px;
+  }
+  .foot nav a:hover {
+    color: var(--paper);
+    border-color: var(--paper-70);
+  }
+  .copy {
+    font-size: 0.72rem;
+    color: var(--paper-60);
+    letter-spacing: 0.08em;
+    margin-top: 0.6rem;
+  }
+</style>

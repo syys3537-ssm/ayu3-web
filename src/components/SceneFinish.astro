@@ -1,0 +1,112 @@
+---
+/**
+ * Scene 5 — 仕上がりは、開くまでわからない。
+ * 同じ1本が静かに別の表情になる。画像はアプリ本体のエフェクトエンジンで
+ * 生成された実物（store_screenshots のエフェクト帯を分割したもの）。
+ * 切り替えはmain.tsが3秒周期で行う。reduced motionでは4枚を並べて見せる。
+ */
+import { withBase } from '../lib/site';
+
+const FINISHES = [
+  { id: 'effect-0', name: 'そのまま' },
+  { id: 'effect-1', name: 'あたたかい記憶' },
+  { id: 'effect-2', name: 'モノクロ' },
+  { id: 'effect-3', name: 'セピア' },
+];
+---
+
+<section class="scene finish" aria-labelledby="h-finish">
+  <p class="kicker" data-reveal>エフェクトは自動・毎回抽選</p>
+  <h2 class="headline" id="h-finish" data-reveal>開くまで、わからない。</h2>
+
+  <div class="stage" data-finishes data-reveal>
+    <div class="stack">
+      {
+        FINISHES.map((f, i) => (
+          <figure class="variant" class:list={{ cur: i === 0 }}>
+            <picture>
+              <source srcset={withBase(`media/${f.id}.avif`)} type="image/avif" />
+              <img
+                src={withBase(`media/${f.id}.jpg`)}
+                alt={`仕上がり「${f.name}」を当てた同じクリップ`}
+                width="400"
+                height="706"
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <figcaption class="name">{f.name}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+
+  <p class="note" data-reveal>
+    明るさや時間帯に合わせて、仕上がりは自動で決まる。<br />
+    夜の帰り道、昼のひだまり、いつかのセピア。<br />
+    同じ毎日が、すこしずつ違う顔で残っていく。
+  </p>
+</section>
+
+<style>
+  .stage {
+    margin: 3.4rem 0 4.4rem;
+  }
+  .stack {
+    position: relative;
+    width: min(66vw, 264px);
+    aspect-ratio: 400 / 706;
+  }
+  .variant {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--d-long) var(--ease);
+  }
+  .variant.cur {
+    opacity: 1;
+  }
+  .variant img {
+    border-radius: var(--radius);
+    background: var(--ink-2);
+  }
+  .name {
+    position: absolute;
+    left: 50%;
+    bottom: -2.6rem;
+    transform: translateX(-50%);
+    font-size: 0.82rem;
+    letter-spacing: 0.16em;
+    color: var(--amber);
+    white-space: nowrap;
+  }
+
+  /* reduced motion / no-js — 切り替えの代わりに4枚を静かに並べる */
+  @media (prefers-reduced-motion: reduce) {
+    .stack {
+      width: 100%;
+      max-width: 40rem;
+      aspect-ratio: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 2.6rem 0.8rem;
+    }
+    .variant {
+      position: static;
+      opacity: 1;
+    }
+    .name {
+      position: static;
+      transform: none;
+      display: block;
+      margin-top: 0.6rem;
+      text-align: center;
+    }
+    @media (min-width: 760px) {
+      .stack {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  }
+</style>

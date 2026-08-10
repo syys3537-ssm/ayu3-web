@@ -1,0 +1,179 @@
+/* ================================================================
+   AYU3 公式サイト — design tokens & base
+   すべてアプリの「記憶の暗室」トークンに従う（docs/DESIGN.md）
+   ================================================================ */
+
+:root {
+  /* 色 — アプリの4トークン以外を増やさない */
+  --ink: #0b0a09;
+  --ink-2: #161311; /* 墨の浮き（カード地。アプリの diarySurface に相当） */
+  --paper: #e8e2d6;
+  --amber: #d9a05b;
+  --red: #c9463d;
+  --paper-85: rgba(232, 226, 214, 0.85);
+  --paper-70: rgba(232, 226, 214, 0.7);
+  --paper-60: rgba(232, 226, 214, 0.6); /* 小さめ本文の下限（コントラスト4.5:1を確保） */
+  --paper-45: rgba(232, 226, 214, 0.45); /* 装飾・aria-hidden要素専用 */
+  --paper-25: rgba(232, 226, 214, 0.25);
+  --paper-08: rgba(232, 226, 214, 0.08);
+
+  /* 書体 — 見出しは明朝（日記・映画字幕の系譜）、本文はシステムゴシック */
+  --mincho: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho',
+    'Noto Serif JP', serif;
+  --gothic: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN',
+    'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+
+  /* 時間 — すべて3秒の約数・倍数（アプリと同じ規律） */
+  --d-quick: 0.3s;
+  --d-slow: 0.6s;
+  --d-long: 1.2s;
+  --d-breath: 3s;
+  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+  /* 形 — アプリのサムネイル角丸に合わせる */
+  --radius: 14px;
+
+  --content-w: 34rem; /* 本文ブロックの最大幅 */
+}
+
+/* 'Shippori Mincho' の @font-face は Base.astro でインライン定義する
+   （フォントは public/fonts に置くため、base パスを考慮したURLが必要） */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background: var(--ink);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--gothic);
+  color: var(--paper);
+  background: var(--ink);
+  line-height: 1.9;
+  font-size: 1rem;
+  overflow-x: hidden;
+  font-feature-settings: 'palt';
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: inherit;
+}
+
+/* ---- 共通の型 ---- */
+
+.mincho {
+  font-family: var(--mincho);
+  font-weight: 400;
+}
+
+.kicker {
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  color: var(--amber);
+  margin-bottom: 1.4rem;
+}
+
+.headline {
+  font-family: var(--mincho);
+  font-weight: 400;
+  font-size: clamp(1.7rem, 5.4vw, 2.75rem);
+  line-height: 1.6;
+  letter-spacing: 0.05em;
+  text-wrap: balance;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  font-size: 0.92rem;
+  color: var(--paper-70);
+  line-height: 2.2;
+  max-width: var(--content-w);
+}
+
+.scene {
+  padding: clamp(7rem, 20vh, 12rem) clamp(1.5rem, 6vw, 3rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* ---- 出現アニメーション ----
+   JSが .on を付ける。JSなし・reduced motionでは常に表示 */
+html.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity var(--d-slow) var(--ease),
+    transform var(--d-slow) var(--ease);
+}
+html.js [data-reveal].on {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---- フォーカス ---- */
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  background: var(--ink-2);
+  color: var(--paper);
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: top var(--d-quick);
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

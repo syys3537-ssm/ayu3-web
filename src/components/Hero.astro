@@ -1,0 +1,154 @@
+---
+/**
+ * Scene 1 — 暗転から、録画が点く。
+ * アプリの起動アニメーション（SplashView）をそのまま踏襲する:
+ * 墨 → 赤い点が灯る → 「3」のグリフとワードマーク → ひと呼吸。
+ * 点はその後もアプリの録画ボタンと同じ3秒周期で呼吸を続ける。
+ */
+import { TAGLINE, withBase } from '../lib/site';
+---
+
+<header class="hero" aria-label={`AYU3 — ${TAGLINE}`}>
+  <div class="brand" aria-hidden="true">
+    <img
+      class="glyph"
+      src={withBase('media/brand-glyph.png')}
+      alt=""
+      width="640"
+      height="640"
+      fetchpriority="high"
+    />
+    <img
+      class="dot"
+      src={withBase('media/brand-dot.png')}
+      alt=""
+      width="512"
+      height="512"
+      fetchpriority="high"
+    />
+  </div>
+  <h1 class="tagline mincho">{TAGLINE}</h1>
+  <p class="sub">編集なしの、3秒動画日記。</p>
+  <div class="cue" aria-hidden="true"></div>
+</header>
+
+<style>
+  .hero {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem 1.5rem 4rem;
+    position: relative;
+  }
+
+  .brand {
+    position: relative;
+    width: min(58vw, 250px);
+    aspect-ratio: 1;
+  }
+  .brand img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 起動シーケンス（アプリ SplashView の時間割を踏襲） */
+  .glyph {
+    /* 0ではなく0.02 — opacity:0からのフェードはChromeのFCP/LCPに記録されない */
+    opacity: 0.02;
+    transform: translateY(14px);
+    animation: rise 0.5s ease-out 0.6s forwards;
+  }
+  .dot {
+    opacity: 0.02;
+    transform: scale(0.3);
+    /* 点の重心（アート内 58.94% / 53.94%）を中心に灯る・呼吸する */
+    transform-origin: 58.94% 53.94%;
+    animation:
+      ignite 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s forwards,
+      breath var(--d-breath) ease-in-out 1.6s infinite;
+  }
+
+  .tagline {
+    margin-top: 2.2rem;
+    font-size: clamp(1.35rem, 4.6vw, 1.9rem);
+    letter-spacing: 0.14em;
+    opacity: 0;
+    animation: fade var(--d-long) var(--ease) 1.4s forwards;
+  }
+  .sub {
+    margin-top: 0.9rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.14em;
+    color: var(--paper-70);
+    opacity: 0;
+    animation: fade var(--d-long) var(--ease) 1.9s forwards;
+  }
+
+  /* 下への合図 — 細い糸が静かに伸縮する */
+  .cue {
+    position: absolute;
+    bottom: 2.4rem;
+    left: 50%;
+    width: 1px;
+    height: 2.4rem;
+    background: linear-gradient(var(--paper-45), transparent);
+    transform-origin: top;
+    opacity: 0;
+    animation:
+      fade var(--d-long) var(--ease) 2.6s forwards,
+      thread var(--d-breath) ease-in-out 2.6s infinite;
+  }
+
+  @keyframes ignite {
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes rise {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes breath {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.055);
+    }
+  }
+  @keyframes thread {
+    0%,
+    100% {
+      transform: scaleY(0.6);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glyph,
+    .dot,
+    .tagline,
+    .sub,
+    .cue {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

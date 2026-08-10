@@ -1,0 +1,125 @@
+---
+/**
+ * Scene 4 — 毎日が、1本の映画に。
+ * シーン3で選ばれた5つの断片が、切れ目のない1本のフィルムになって
+ * スクロールに合わせて流れていく（pinned・進行はmain.ts）。
+ * 日付・時刻の載せ方はアプリのリールの規則に従う:
+ * 「日付の変わり目の1本目に日付、2時間以上あいたら時刻だけ」。
+ */
+import { withBase } from '../lib/site';
+import { MOMENTS } from '../lib/moments';
+---
+
+<section class="filmscene" data-progress="film" data-pin aria-labelledby="h-film">
+  <div class="pin">
+    <p class="kicker" data-reveal>3秒 × 5本が、ひと続きに</p>
+    <h2 class="headline" id="h-film" data-reveal>毎日が、1本の映画に。</h2>
+
+    <div class="film-wrap" data-reveal>
+      <div class="film" data-strip>
+        {
+          MOMENTS.map((m, i) => (
+            <figure class="frame">
+              <picture>
+                <source srcset={withBase(`media/${m.id}-480w.avif`)} type="image/avif" />
+                <img
+                  src={withBase(`media/${m.id}-480w.jpg`)}
+                  alt={m.alt}
+                  width="480"
+                  height="853"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+              <figcaption class="sig mincho">{i === 0 ? `8/7  ${m.time}` : m.time}</figcaption>
+            </figure>
+          ))
+        }
+      </div>
+    </div>
+
+    <p class="note" data-reveal>
+      つなぎ合わせるのは、アプリの仕事。<br />
+      3日つづけると、はじめての1本ができあがる。
+    </p>
+  </div>
+</section>
+
+<style>
+  .filmscene {
+    height: 340vh;
+  }
+  .pin {
+    position: sticky;
+    top: 0;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 3rem 0;
+    overflow: hidden;
+  }
+
+  .film-wrap {
+    width: 100%;
+    margin: 3rem 0 2.6rem;
+    /* フィルムの上下の縁 */
+    border-top: 1px solid var(--paper-08);
+    border-bottom: 1px solid var(--paper-08);
+    padding: 10px 0;
+    overflow: hidden;
+  }
+  .film {
+    display: flex;
+    gap: 4px;
+    width: max-content;
+    padding-inline: 1.5rem;
+    will-change: transform;
+  }
+  .frame {
+    position: relative;
+    flex: 0 0 auto;
+  }
+  .frame img {
+    height: min(52vh, 470px);
+    width: auto;
+    border-radius: 2px;
+    background: var(--ink-2);
+  }
+  .sig {
+    position: absolute;
+    left: 0.85rem;
+    bottom: 0.7rem;
+    font-size: 0.95rem;
+    letter-spacing: 0.08em;
+    color: var(--paper-85);
+    font-variant-numeric: tabular-nums;
+    white-space: pre;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .filmscene {
+      height: auto;
+    }
+    .pin {
+      position: static;
+    }
+    .film-wrap {
+      overflow-x: auto;
+    }
+    .film {
+      transform: none !important;
+    }
+  }
+  html.no-js .filmscene {
+    height: auto;
+  }
+  html.no-js .pin {
+    position: static;
+  }
+  html.no-js .film-wrap {
+    overflow-x: auto;
+  }
+</style>

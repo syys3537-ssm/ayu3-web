@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import SceneClip from '../components/SceneClip.astro';
+import SceneFive from '../components/SceneFive.astro';
+import SceneFilm from '../components/SceneFilm.astro';
+import SceneFinish from '../components/SceneFinish.astro';
+import SceneMonth from '../components/SceneMonth.astro';
+import ScenePlus from '../components/ScenePlus.astro';
+import SceneEnd from '../components/SceneEnd.astro';
+---
+
+<Base>
+  <Hero />
+  <main id="main">
+    <SceneClip />
+    <SceneFive />
+    <SceneFilm />
+    <SceneFinish />
+    <SceneMonth />
+    <ScenePlus />
+    <SceneEnd />
+  </main>
+  <script src="../scripts/main.ts"></script>
+</Base>

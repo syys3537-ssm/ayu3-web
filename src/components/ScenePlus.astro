@@ -1,0 +1,138 @@
+---
+/**
+ * Scene 7 — AYU3 Plus。
+ * ●●●●●が★★★★★へ静かに増える。売り込まない。カウントダウンも割引演出もしない。
+ * 機能・価格・文言はアプリのPaywall（PlusView）の実物に合わせている。
+ */
+const FEATURES = [
+  { name: '1日の記録', value: '10本まで' },
+  { name: '仕上がり', value: 'あとから変更できる' },
+  { name: 'リール', value: '期間を選んでつくれる' },
+];
+---
+
+<section class="scene plus" aria-labelledby="h-plus">
+  <div class="marks" data-reveal role="img" aria-label="5つの点に、5つの星が加わる">
+    {Array.from({ length: 5 }).map(() => <span class="dot" />)}
+    {
+      Array.from({ length: 5 }).map((_, i) => (
+        <svg
+          class="star"
+          style={`--i:${i}`}
+          viewBox="0 0 24 24"
+          width="11"
+          height="11"
+          aria-hidden="true"
+        >
+          <path
+            fill="currentColor"
+            d="M12 1.8l3.1 6.7 7.1.9-5.2 5 1.4 7.2L12 18l-6.4 3.6 1.4-7.2-5.2-5 7.1-.9z"
+          />
+        </svg>
+      ))
+    }
+  </div>
+
+  <p class="kicker" data-reveal>AYU3 Plus</p>
+  <h2 class="headline" id="h-plus" data-reveal>もっと残したい日もある。</h2>
+
+  <dl class="features" data-reveal>
+    {
+      FEATURES.map((f) => (
+        <div class="row">
+          <dt>{f.name}</dt>
+          <dd>{f.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+
+  <p class="price" data-reveal>
+    <span class="amount num">¥2,800</span><span class="once">・一度きり</span>
+  </p>
+  <p class="note small" data-reveal>
+    サブスクリプションではありません。ファミリー共有に対応。<br />
+    無料のまま、ずっと使えます。Plusは、もっと残したい人のための拡張です。
+  </p>
+</section>
+
+<style>
+  .plus {
+    background: var(--ink-2);
+  }
+
+  .marks {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2.8rem;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--amber);
+  }
+  .star {
+    color: var(--amber);
+  }
+  /* 星は点の隣にひとつずつ現れる */
+  html.js [data-reveal].marks .star {
+    opacity: 0;
+    transform: scale(0.5);
+    transition:
+      opacity var(--d-quick) var(--ease),
+      transform var(--d-quick) var(--ease);
+    transition-delay: calc(0.5s + var(--i) * 0.15s);
+  }
+  html.js [data-reveal].marks.on .star {
+    opacity: 1;
+    transform: none;
+  }
+
+  .features {
+    margin: 3rem 0 2.8rem;
+    width: min(100%, 26rem);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 1.05rem 0.2rem;
+    border-bottom: 1px solid var(--paper-08);
+    font-size: 0.95rem;
+  }
+  .row:first-child {
+    border-top: 1px solid var(--paper-08);
+  }
+  .row dt {
+    color: var(--paper-60);
+    letter-spacing: 0.06em;
+  }
+  .row dd {
+    color: var(--paper-85);
+    letter-spacing: 0.04em;
+  }
+
+  .price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.2rem;
+  }
+  .amount {
+    font-family: var(--mincho);
+    font-size: 1.9rem;
+    letter-spacing: 0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  .once {
+    color: var(--paper-70);
+    font-size: 0.95rem;
+  }
+  .small {
+    margin-top: 1.6rem;
+    font-size: 0.84rem;
+    color: var(--paper-60);
+  }
+</style>
