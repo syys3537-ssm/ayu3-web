@@ -50,11 +50,24 @@ const t = COPY[lang].plus;
   </dl>
 
   <p class="price" data-reveal>
-    <span class="amount num">{t.price}</span><span class="once">{t.once}</span>
+    {
+      t.price !== null ? (
+        <>
+          <span class="amount num">{t.price}</span>
+          <span class="once">{t.priceLine}</span>
+        </>
+      ) : (
+        <span class="once-only mincho">{t.priceLine}</span>
+      )
+    }
   </p>
   <p class="note small" data-reveal>
-    {t.small[0]}<br />
-    {t.small[1]}
+    {t.small.map((line, i) => (
+      <>
+        {i > 0 && <br />}
+        {line}
+      </>
+    ))}
   </p>
 </section>
 
@@ -131,6 +144,11 @@ const t = COPY[lang].plus;
   .once {
     color: var(--paper-70);
     font-size: 0.95rem;
+  }
+  /* 金額を出さない言語では、一度きりであることだけを静かに主役にする */
+  .once-only {
+    font-size: 1.45rem;
+    letter-spacing: 0.05em;
   }
   .small {
     margin-top: 1.6rem;

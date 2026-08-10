@@ -41,8 +41,11 @@ export interface SceneCopy {
     kicker: string;
     headline: string[];
     features: { name: string; value: string }[];
-    price: string;
-    once: string;
+    /** null = 金額を出さない（priceLineだけを静かに置く）。
+     * アプリはStoreKitのdisplayPriceでストアフロント価格を出すため、
+     * 通貨が確定しない英語版ではWebに金額を固定しない */
+    price: string | null;
+    priceLine: string;
     small: string[];
   };
   end: {
@@ -126,7 +129,7 @@ export const COPY: Record<Lang, SceneCopy> = {
         { name: 'リール', value: '期間を選んでつくれる' },
       ],
       price: '¥2,800',
-      once: '・一度きり',
+      priceLine: '・一度きり',
       small: [
         'サブスクリプションではありません。ファミリー共有に対応。',
         '無料のまま、ずっと使えます。Plusは、もっと残したい人のための拡張です。',
@@ -212,11 +215,12 @@ export const COPY: Record<Lang, SceneCopy> = {
         { name: 'The finish', value: 'Change it afterwards' },
         { name: 'Reels', value: 'Any date range you like' },
       ],
-      price: '¥2,800',
-      once: ' · one-time',
+      price: null,
+      priceLine: 'One-time purchase',
       small: [
-        'Not a subscription. Family Sharing supported.',
-        'Free stays free, forever. Plus is for the days you want to keep more.',
+        'Your local price is shown on the App Store. Not a subscription.',
+        'Family Sharing supported. Free stays free, forever —',
+        'Plus is for the days you want to keep more.',
       ],
     },
     end: {
