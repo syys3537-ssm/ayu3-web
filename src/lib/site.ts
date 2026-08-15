@@ -1,7 +1,9 @@
 /** サイト全体で共有する定数。コピーは各シーンのコンポーネントに置く。 */
 
 /** App StoreのURL。公開後に実IDへ差し替えること（README「公開までにやること」参照） */
-export const APP_STORE_URL = 'https://apps.apple.com/jp/app/ayu3/id0000000000';
+// ストアフロント指定（/jp/）を入れない: 訪問者の国の App Store へ自動で振り分けられる
+// （ja/en 両ページがこの1本を共有しているため）。
+export const APP_STORE_URL = 'https://apps.apple.com/app/ayu3/id6797904970';
 
 /** 公開済みのプライバシーポリシー（サポートページを兼ねる） */
 export const PRIVACY_URL = 'https://syys3537-ssm.github.io/ayu3-privacy/';
