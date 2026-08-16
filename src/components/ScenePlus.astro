@@ -38,16 +38,26 @@ const t = COPY[lang].plus;
   <p class="kicker" data-reveal>{t.kicker}</p>
   <h2 class="headline" id="h-plus" data-reveal>{t.headline[0]}</h2>
 
-  <dl class="features" data-reveal>
-    {
-      t.features.map((f) => (
-        <div class="row">
-          <dt>{f.name}</dt>
-          <dd>{f.value}</dd>
-        </div>
-      ))
-    }
-  </dl>
+  <table class="compare" data-reveal aria-label={t.compareAria}>
+    <thead>
+      <tr>
+        <th scope="col"><span class="visually-hidden">{t.compareAria}</span></th>
+        <th scope="col" class="col-free">Free</th>
+        <th scope="col" class="col-plus">Plus</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        t.compare.map((r) => (
+          <tr>
+            <th scope="row">{r.name}</th>
+            <td class="col-free">{r.free}</td>
+            <td class="col-plus">{r.plus}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
 
   <p class="price" data-reveal>
     {
@@ -105,29 +115,49 @@ const t = COPY[lang].plus;
     transform: none;
   }
 
-  .features {
+  /* Free / Plus の比較表。アプリの Paywall と同じ行を、同じ静けさで並べる。
+     Plus 列だけが琥珀に灯る（売り込みの装飾はしない）。 */
+  .compare {
     margin: 3rem 0 2.8rem;
     width: min(100%, 26rem);
-  }
-  .row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    padding: 1.05rem 0.2rem;
-    border-bottom: 1px solid var(--paper-08);
+    border-collapse: collapse;
     font-size: 0.95rem;
   }
-  .row:first-child {
-    border-top: 1px solid var(--paper-08);
+  .compare th,
+  .compare td {
+    padding: 1.05rem 0.2rem;
+    border-bottom: 1px solid var(--paper-08);
+    font-weight: 400;
   }
-  .row dt {
+  .compare thead th {
+    padding-top: 0;
     color: var(--paper-60);
     letter-spacing: 0.06em;
   }
-  .row dd {
-    color: var(--paper-85);
+  .compare tbody th {
+    text-align: left;
+    color: var(--paper-60);
+    letter-spacing: 0.06em;
+  }
+  .compare .col-free,
+  .compare .col-plus {
+    width: 3.6rem;
+    text-align: center;
     letter-spacing: 0.04em;
+  }
+  .compare td.col-free {
+    color: var(--paper-60);
+  }
+  .compare td.col-plus {
+    color: var(--amber);
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   .price {

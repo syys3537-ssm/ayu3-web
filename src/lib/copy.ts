@@ -40,7 +40,9 @@ export interface SceneCopy {
     marksAria: string;
     kicker: string;
     headline: string[];
-    features: { name: string; value: string }[];
+    /** Free / Plus の比較表。行はアプリの Paywall（PlusView）の実物と同一に保つ */
+    compareAria: string;
+    compare: { name: string; free: string; plus: string }[];
     /** null = 金額を出さない（priceLineだけを静かに置く）。
      * アプリはStoreKitのdisplayPriceでストアフロント価格を出すため、
      * 通貨が確定しない英語版ではWebに金額を固定しない */
@@ -123,10 +125,14 @@ export const COPY: Record<Lang, SceneCopy> = {
       marksAria: '5つの点に、5つの星が加わる',
       kicker: 'AYU3 Plus',
       headline: ['もっと残したい日もある。'],
-      features: [
-        { name: '1日の記録', value: '10本まで' },
-        { name: '仕上がり', value: 'あとから変更できる' },
-        { name: 'リール', value: '期間を選んでつくれる' },
+      compareAria: 'Free と Plus の機能比較',
+      compare: [
+        { name: '3秒撮影', free: '○', plus: '○' },
+        { name: '1日の記録', free: '5本', plus: '10本' },
+        { name: '自動仕上げ', free: '○', plus: '○' },
+        { name: 'あとから仕上がり変更', free: '−', plus: '○' },
+        { name: '期間指定リール', free: '−', plus: '○' },
+        { name: '今後追加される Plus 機能', free: '−', plus: '○' },
       ],
       price: '¥2,800',
       priceLine: '・一度きり',
@@ -210,10 +216,14 @@ export const COPY: Record<Lang, SceneCopy> = {
       marksAria: 'Five stars join the five dots',
       kicker: 'AYU3 Plus',
       headline: ['Some days, you want to keep more.'],
-      features: [
-        { name: 'Daily clips', value: 'Up to 10' },
-        { name: 'The finish', value: 'Change it afterwards' },
-        { name: 'Reels', value: 'Any date range you like' },
+      compareAria: 'Feature comparison between Free and Plus',
+      compare: [
+        { name: '3-second clips', free: '○', plus: '○' },
+        { name: 'Clips per day', free: '5', plus: '10' },
+        { name: 'Automatic finish', free: '○', plus: '○' },
+        { name: 'Change the finish later', free: '−', plus: '○' },
+        { name: 'Date-range reels', free: '−', plus: '○' },
+        { name: 'Future Plus features', free: '−', plus: '○' },
       ],
       price: null,
       priceLine: 'One-time purchase',
