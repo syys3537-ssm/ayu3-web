@@ -50,7 +50,10 @@ const t = COPY[lang].plus;
       {
         t.compare.map((r) => (
           <tr>
-            <th scope="row">{r.name}</th>
+            <th scope="row">
+              {r.name}
+              {r.detail && <span class="detail">{r.detail}</span>}
+            </th>
             <td class="col-free">{r.free}</td>
             <td class="col-plus">{r.plus}</td>
           </tr>
@@ -138,6 +141,13 @@ const t = COPY[lang].plus;
     text-align: left;
     color: var(--paper-60);
     letter-spacing: 0.06em;
+  }
+  /* 行名の補足（「（特別なエフェクト）」）は改行して小さく。アプリの Paywall と同じ見せ方 */
+  .compare .detail {
+    display: block;
+    font-size: 0.8em;
+    color: var(--paper-45);
+    letter-spacing: 0.04em;
   }
   .compare .col-free,
   .compare .col-plus {

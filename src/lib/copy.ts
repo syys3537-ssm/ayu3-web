@@ -51,7 +51,7 @@ export interface SceneCopy {
     headline: string[];
     /** Free / Plus の比較表。行はアプリの Paywall（PlusView）の実物と同一に保つ */
     compareAria: string;
-    compare: { name: string; free: string; plus: string }[];
+    compare: { name: string; detail?: string; free: string; plus: string }[];
     /** null = 金額を出さない（priceLineだけを静かに置く）。
      * アプリはStoreKitのdisplayPriceでストアフロント価格を出すため、
      * 通貨が確定しない英語版ではWebに金額を固定しない */
@@ -81,7 +81,7 @@ export const COPY: Record<Lang, SceneCopy> = {
       description:
         '今日を3秒だけ残す動画日記アプリ。撮ったら終わり、編集はありません。' +
         '見返すときには、その日の空気に合わせた仕上がりがついています。' +
-        'ときどき、リールが手描きの絵のように描き直された「いつかの記憶」になって届きます。iPhone向け・無料。',
+        'ときどき、リールに特別なエフェクトがかかって、遠い日の思い出のような「いつかの記憶」になります。iPhone向け・無料。',
     },
     hero: {
       tagline: '3秒ずつ、人生を歩む。',
@@ -120,15 +120,15 @@ export const COPY: Record<Lang, SceneCopy> = {
       ],
     },
     memory: {
-      kicker: 'リールが、手描きの絵に',
-      headline: ['いつかの記憶で、', '見る。'],
+      kicker: '毎日が、遠い日の思い出のように',
+      headline: ['いつもの記録が、', 'いつかの記憶に。'],
       beforeLabel: 'そのままの記録',
       afterLabel: 'いつかの記憶',
-      pairAria: '同じリールの2つの見え方。左はそのままの記録、右は手描きの絵のように描き直された「いつかの記憶」',
+      pairAria: '同じリールの2つの見え方。左はそのままの記録、右は遠い日の思い出のような手触りになった「いつかの記憶」',
       body: [
-        'ときどき、週や月のリールに「いつかの記憶」のカードが届く。',
-        '開くと、いつもの記録が手描きの絵のように描き直されて流れる。',
-        'Plus なら、どのリールでもいつでも。描き直しはぜんぶ iPhone の中で。',
+        'ときどき、週や月のリールに、特別なエフェクトがかかる。',
+        '開くと、いつもの記録が、ずっと昔の思い出みたいに見える。',
+        'Plus なら、どのリールも好きなときに「いつかの記憶」で見られる。すべて iPhone の中で。',
       ],
     },
     month: {
@@ -154,7 +154,7 @@ export const COPY: Record<Lang, SceneCopy> = {
         { name: 'あとから仕上がり変更', free: '−', plus: '○' },
         { name: '選んでつくるリール', free: '−', plus: '○' },
         { name: 'リールに含めない動画を選ぶ', free: '−', plus: '○' },
-        { name: 'いつかの記憶（手描き風のリール）', free: 'ときどき届く', plus: 'いつでも' },
+        { name: 'いつかの記憶', detail: '（特別なエフェクト）', free: 'ときどき届く', plus: 'いつでも' },
         { name: '今後追加される Plus 機能', free: '−', plus: '○' },
       ],
       price: '¥2,800',
@@ -184,8 +184,8 @@ export const COPY: Record<Lang, SceneCopy> = {
       title: 'AYU3 — Walking through life, 3 seconds at a time. A 3-second video diary',
       description:
         'A video diary that keeps just 3 seconds of your day. Record and you’re done — ' +
-        'no editing. Each clip comes back with its own finish, and now and then your reel ' +
-        'comes back redrawn by hand: a distant memory. For iPhone. Free.',
+        'no editing. Each clip comes back with its own finish, and now and then a special effect ' +
+        'turns a reel into a distant memory. For iPhone. Free.',
     },
     hero: {
       // 「3 seconds」で泣き別れしないようNBSPで結ぶ
@@ -225,15 +225,15 @@ export const COPY: Record<Lang, SceneCopy> = {
       ],
     },
     memory: {
-      kicker: 'Your reel, hand-drawn',
-      headline: ['See it as', 'a distant memory.'],
+      kicker: 'Everyday life, like a memory from long ago',
+      headline: ['Your everyday,', 'as a distant memory.'],
       beforeLabel: 'As recorded',
       afterLabel: 'Distant Memory',
-      pairAria: 'The same reel two ways: as recorded on the left, and redrawn like a hand-drawn picture as a “Distant Memory” on the right',
+      pairAria: 'The same reel two ways: as recorded on the left, and with the feel of a memory from long ago as a “Distant Memory” on the right',
       body: [
-        'Every so often, a “Distant Memory” card arrives next to your weekly or monthly reel.',
-        'Open it, and your everyday clips play back redrawn like a hand-drawn picture.',
-        'With Plus, any reel, anytime. Everything is drawn on your iPhone.',
+        'Every so often, a special effect settles on your weekly or monthly reel.',
+        'Open it, and your everyday clips feel like a memory from long ago.',
+        'With Plus, watch any reel as a Distant Memory whenever you like. All on your iPhone.',
       ],
     },
     month: {
@@ -259,7 +259,7 @@ export const COPY: Record<Lang, SceneCopy> = {
         { name: 'Change the finish later', free: '−', plus: '○' },
         { name: 'Reels you pick (dates or clips)', free: '−', plus: '○' },
         { name: 'Choose clips to leave out of reels', free: '−', plus: '○' },
-        { name: 'Distant Memory (hand-drawn reels)', free: 'Arrives sometimes', plus: 'Anytime' },
+        { name: 'Distant Memory', detail: '(a special effect)', free: 'Arrives sometimes', plus: 'Anytime' },
         { name: 'Future Plus features', free: '−', plus: '○' },
       ],
       price: null,
