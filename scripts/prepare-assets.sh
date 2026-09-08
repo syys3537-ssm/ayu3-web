@@ -54,6 +54,18 @@ clip() { # $1=src $2=名前
 }
 clip "$SRC/photo/Women_5.PNG" clip-yoru
 
+# ---- いつかの記憶（1.2.3）: 同じ画の「そのまま」と「描いた記憶」。
+#      after = ストア素材 reel-ink.png（1320×2868・女性ペルソナ・同梱モデルで描画）の再生カード部分（約 x57..1263 / y400..2524）。
+#      before = その描かれたクリップの元画像 photo/Women_5.PNG（夜の読書・手元だけ。広告素材は顔のない画で = 2026-09-08 ユーザー決定。
+#      撮影は REEL_INK_FIRST=1 で Women_5 のクリップを先頭に回して最初のフレームで止める。シードは 1.00→1.04 に寄るだけなので同じ画）----
+memoryframe() { # $1=src $2=名前 $3=ffmpeg の -vf
+  ffmpeg -y -hide_banner -loglevel error -i "$1" -vf "$3" -frames:v 1 "$TMP/$2.png"
+  avif "$TMP/$2.png" "$OUT/$2.avif" 32
+  jpegq "$TMP/$2.png" "$OUT/$2.jpg" 74
+}
+memoryframe "$SRC/photo/Women_5.PNG" memory-before "scale=400:711:flags=lanczos,crop=400:706:0:2"
+memoryframe "$SRC/store_screenshots/public/screenshots-woman/reel-ink.png" memory-after "crop=1206:2124:57:400,scale=400:706:flags=lanczos"
+
 # ---- エフェクト帯（アプリ実エンジンで生成された本物の仕上がり）を4枚に分割 ----
 # 1684×775 / フレーム幅400・間隔28。ラベル文字は自前で組むのでフレームのみ切り出す
 for i in 0 1 2 3; do

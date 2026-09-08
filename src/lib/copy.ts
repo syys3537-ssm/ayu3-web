@@ -29,6 +29,15 @@ export interface SceneCopy {
     altPrefix: string;
     body: string[];
   };
+  /** 1.2.3: リールを手描きの絵のように描き直す「いつかの記憶」。画像はアプリ同梱のモデルで描いた本物 */
+  memory: {
+    kicker: string;
+    headline: string[];
+    beforeLabel: string;
+    afterLabel: string;
+    pairAria: string;
+    body: string[];
+  };
   month: {
     kicker: string;
     headline: string[];
@@ -72,7 +81,7 @@ export const COPY: Record<Lang, SceneCopy> = {
       description:
         '今日を3秒だけ残す動画日記アプリ。撮ったら終わり、編集はありません。' +
         '見返すときには、その日の空気に合わせた仕上がりがついています。' +
-        '1週間もすれば、毎日が1本の映画の予告編みたいになる。iPhone向け・無料。',
+        'ときどき、リールが手描きの絵のように描き直された「いつかの記憶」になって届きます。iPhone向け・無料。',
     },
     hero: {
       tagline: '3秒ずつ、人生を歩む。',
@@ -110,6 +119,18 @@ export const COPY: Record<Lang, SceneCopy> = {
         '同じ毎日が、すこしずつ違う顔で残っていく。',
       ],
     },
+    memory: {
+      kicker: 'リールが、手描きの絵に',
+      headline: ['いつかの記憶で、', '見る。'],
+      beforeLabel: 'そのままの記録',
+      afterLabel: 'いつかの記憶',
+      pairAria: '同じリールの2つの見え方。左はそのままの記録、右は手描きの絵のように描き直された「いつかの記憶」',
+      body: [
+        'ときどき、週や月のリールに「いつかの記憶」のカードが届く。',
+        '開くと、いつもの記録が手描きの絵のように描き直されて流れる。',
+        'Plus なら、どのリールでもいつでも。描き直しはぜんぶ iPhone の中で。',
+      ],
+    },
     month: {
       kicker: '動画が、日記になる',
       headline: ['今日の3秒は、', '今日しか撮れない。'],
@@ -133,6 +154,7 @@ export const COPY: Record<Lang, SceneCopy> = {
         { name: 'あとから仕上がり変更', free: '−', plus: '○' },
         { name: '選んでつくるリール', free: '−', plus: '○' },
         { name: 'リールに含めない動画を選ぶ', free: '−', plus: '○' },
+        { name: 'いつかの記憶（手描き風のリール）', free: 'ときどき届く', plus: 'いつでも' },
         { name: '今後追加される Plus 機能', free: '−', plus: '○' },
       ],
       price: '¥2,800',
@@ -162,8 +184,8 @@ export const COPY: Record<Lang, SceneCopy> = {
       title: 'AYU3 — Walking through life, 3 seconds at a time. A 3-second video diary',
       description:
         'A video diary that keeps just 3 seconds of your day. Record and you’re done — ' +
-        'no editing. Each clip comes back with its own finish, and a week becomes ' +
-        'a little movie. For iPhone. Free.',
+        'no editing. Each clip comes back with its own finish, and now and then your reel ' +
+        'comes back redrawn by hand: a distant memory. For iPhone. Free.',
     },
     hero: {
       // 「3 seconds」で泣き別れしないようNBSPで結ぶ
@@ -202,6 +224,18 @@ export const COPY: Record<Lang, SceneCopy> = {
         'the same everyday life, kept in slightly different faces.',
       ],
     },
+    memory: {
+      kicker: 'Your reel, hand-drawn',
+      headline: ['See it as', 'a distant memory.'],
+      beforeLabel: 'As recorded',
+      afterLabel: 'Distant Memory',
+      pairAria: 'The same reel two ways: as recorded on the left, and redrawn like a hand-drawn picture as a “Distant Memory” on the right',
+      body: [
+        'Every so often, a “Distant Memory” card arrives next to your weekly or monthly reel.',
+        'Open it, and your everyday clips play back redrawn like a hand-drawn picture.',
+        'With Plus, any reel, anytime. Everything is drawn on your iPhone.',
+      ],
+    },
     month: {
       kicker: 'Videos become a diary',
       headline: ['Today’s 3 seconds', 'can only be recorded today.'],
@@ -225,6 +259,7 @@ export const COPY: Record<Lang, SceneCopy> = {
         { name: 'Change the finish later', free: '−', plus: '○' },
         { name: 'Reels you pick (dates or clips)', free: '−', plus: '○' },
         { name: 'Choose clips to leave out of reels', free: '−', plus: '○' },
+        { name: 'Distant Memory (hand-drawn reels)', free: 'Arrives sometimes', plus: 'Anytime' },
         { name: 'Future Plus features', free: '−', plus: '○' },
       ],
       price: null,

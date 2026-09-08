@@ -144,6 +144,8 @@ const t = COPY[lang].plus;
     width: 3.6rem;
     text-align: center;
     letter-spacing: 0.04em;
+    /* 「ときどき届く」「いつでも」が語の途中で折れないように（狭い画面では行名の側が折れる） */
+    white-space: nowrap;
   }
   .compare td.col-free {
     color: var(--paper-60);
