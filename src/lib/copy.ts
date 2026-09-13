@@ -29,7 +29,7 @@ export interface SceneCopy {
     altPrefix: string;
     body: string[];
   };
-  /** 1.2.3: リールを手描きの絵のように描き直す「いつかの記憶」。画像はアプリ同梱のモデルで描いた本物 */
+  /** 1.3.0: リールを手描きの絵のように描き直す「いつかの記憶」。画像はアプリ同梱のモデルで描いた本物 */
   memory: {
     kicker: string;
     headline: string[];
