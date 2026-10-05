@@ -1,8 +1,8 @@
 ---
 /**
  * 場面 6 — 色は、おまかせ。
- * 仕上がり 5 枚を並べて見せる。画像はアプリ本体のエフェクトエンジンで描いた実物
- * （そのまま / あたたかい記憶 / モノクロ / セピア = 同じ 1 枚。トイカメラ = 公園。1.5.0 で加わった）。
+ * 仕上がり 5 枚を並べて見せる。画像はアプリ本体のエフェクトエンジンで描いた実物で、1 枚ずつ別の写真
+ * （コーデ = そのまま / 乾杯 = あたたかい記憶 / 机 = モノクロ / 夜のソファ = セピア / 公園 = トイカメラ〔1.5.0〕）。
  * エフェクト名はアプリの表示名（Localizable.xcstrings）に一致させる。
  */
 import { COPY, type Lang } from '../lib/copy';
@@ -18,7 +18,8 @@ interface Props {
 const { lang = 'ja' } = Astro.props;
 const t = COPY[lang].finish;
 const ROT = [-4, 3, 2, -3, -2];
-const altFor = (name: string) => (lang === 'ja' ? `${t.altPrefix}「${name}」` : `${t.altPrefix} “${name}”`);
+const altFor = (name: string, scene: string) =>
+  lang === 'ja' ? `${t.altPrefix}「${name}」: ${scene}` : `${t.altPrefix} “${name}”: ${scene}`;
 ---
 
 <section class="scene finish" aria-labelledby="h-finish">
@@ -30,14 +31,15 @@ const altFor = (name: string) => (lang === 'ja' ? `${t.altPrefix}「${name}」` 
     </div>
     <ul class="looks" data-reveal>
       {
-        LOOKS.map((id, i) => (
+        LOOKS.map((m, i) => (
           <li class:list={['look', { new: i === 4 }]}>
             <Card
-              id={id}
-              sig={i === 4 ? '2026/9/7 15:33' : '2026/9/3 8:12'}
-              alt={altFor(t.names[i]!)}
+              id={m.id}
+              w={m.w}
+              sig={m.sig}
+              alt={altFor(t.names[i]!, m.alt[lang])}
               class="flow"
-              style={`--w:100%;--ar:3/4.3;--r:${ROT[i]}deg`}
+              style={`--w:100%;--ar:3/4.3;--r:${ROT[i]}deg${m.pos ? `;--pos:${m.pos}` : ''}`}
             />
             <p class="cap">{t.names[i]}</p>
             {i === 0 && <Tape style="--x:30%;--y:-3%;--w:4.6rem;--r:8deg" />}

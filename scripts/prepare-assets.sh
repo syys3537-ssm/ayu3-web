@@ -59,13 +59,14 @@ card "$PAT/m4.jpg" m4 480            # ヒーローの脇
 # 子ども（場面 5「つなげたら、映画。」・場面 8「見返すと、なつかしい。」・ヒーローの脇。掲載はユーザー了承 2026-10-05）
 for k in k1 k2 k3 k4 k5; do card "$PAT/kids/$k.jpg" "$k" 480; done
 
-# ---- 仕上がり 5 枚（場面 6）: アプリのエンジンで描いた実物。
-#      そのまま = w1 / あたたかい記憶・モノクロ・セピア = 同じ w1 に当てたもの / トイカメラ = 公園 m3（1.5.0）。
+# ---- 仕上がり 5 枚（場面 6）: アプリのエンジンで描いた実物。**1 枚ずつ別の写真**（ストアの 4 枚目と同じ考え方。
+#      2026-10-05 ユーザー指摘: 同じ自撮りが 4 枚並ぶとバランスが悪い）。
+#      そのまま = コーデ w2 / あたたかい記憶 = 乾杯 w4 / モノクロ = 机 m2 / セピア = 夜のソファ w5 / トイカメラ = 公園 m3（1.5.0）。
 #      元画像は ../03sec の NewEffectPreviewHarness で描いて patterns/looks/ に置いてある ----
-card "$PAT/w1.jpg" look-original 480
-card "$PAT/looks/w1-warmMemory.jpg" look-warm 480
-card "$PAT/looks/w1-monochrome.jpg" look-mono 480
-card "$PAT/looks/w1-sepia.jpg" look-sepia 480
+card "$PAT/w2.jpg" look-original 480
+card "$PAT/looks/w4-warmMemory.jpg" look-warm 480
+card "$PAT/looks/m2-monochrome.jpg" look-mono 480
+card "$PAT/looks/w5-sepia.jpg" look-sepia 480
 card "$PAT/looks/m3-toycamera.jpg" look-toy 480
 
 # ---- 3秒クリップ（場面 2）: 実アプリのシードクリップと同じ「ごくゆっくり寄る」----

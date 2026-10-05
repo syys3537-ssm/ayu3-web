@@ -48,11 +48,13 @@ const [left, right, main] = HERO_CARDS;
     <div class="foot">
       <div class="press">
         <span class="recdot" role="img" aria-label={t.hero.recAria}></span>
-        <svg class="arrow" viewBox="0 0 120 60" aria-hidden="true" focusable="false">
-          <path d="M6 50 C30 10 70 6 110 22"></path>
-          <path d="M92 8 L112 22 L90 34"></path>
-        </svg>
-        <span class="only">{t.hero.only}</span>
+        <span class="aside">
+          <svg class="arrow" viewBox="0 0 120 60" aria-hidden="true" focusable="false">
+            <path d="M6 50 C30 10 70 6 110 22"></path>
+            <path d="M92 8 L112 22 L90 34"></path>
+          </svg>
+          <span class="only">{t.hero.only}</span>
+        </span>
       </div>
       <div class="limit">
         <div class="dots" role="img" aria-label={t.hero.dotsAria}>
@@ -112,17 +114,28 @@ const [left, right, main] = HERO_CARDS;
     aspect-ratio: 342 / 408;
     margin-top: 2rem;
   }
+  /* 録画ボタンは**画面の左右の真ん中**に置く（ストアの 1 枚目と同じ）。矢印と「これだけ」はその右に添える
+     （ボタンの位置を動かさないよう、流れの外に置く。2026-10-05 ユーザー指摘） */
   .press {
+    --dot: 4.4rem;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    margin-top: 0.4rem;
+  }
+  .aside {
+    position: absolute;
+    left: calc(50% + var(--dot) / 2 + 0.7rem);
+    top: 50%;
+    transform: translateY(-50%);
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.9rem;
-    margin-top: 0.4rem;
+    gap: 0.5rem;
   }
   /* 録画ボタン — 製品の象徴。赤はここだけ */
   .recdot {
-    width: 4.4rem;
-    height: 4.4rem;
+    width: var(--dot);
+    height: var(--dot);
     border-radius: 50%;
     background: var(--red);
     box-shadow:
@@ -141,7 +154,7 @@ const [left, right, main] = HERO_CARDS;
     }
   }
   .arrow {
-    width: 3.1rem;
+    width: min(3.1rem, 10.5vw);
     fill: none;
     stroke: var(--ink);
     stroke-width: 5;
@@ -152,7 +165,7 @@ const [left, right, main] = HERO_CARDS;
   }
   .only {
     font-family: var(--hand);
-    font-size: 1.2rem;
+    font-size: min(1.2rem, 4.6vw);
     transform: rotate(-6deg);
     white-space: nowrap;
   }
@@ -198,9 +211,13 @@ const [left, right, main] = HERO_CARDS;
     .hero .fine {
       text-align: left;
     }
+    /* 2 段のときは文の列に合わせて左から（ボタン → 矢印 → これだけ） */
     .press {
       justify-content: flex-start;
       margin-top: 2rem;
+    }
+    .aside {
+      left: calc(var(--dot) + 0.9rem);
     }
     .limit {
       align-items: flex-start;

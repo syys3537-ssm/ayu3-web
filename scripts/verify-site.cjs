@@ -33,8 +33,13 @@ const fs = require('fs');
       const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (over > 0) note(`${lang} ${width}px: 横に ${over}px はみ出している`);
       // 手書きのメモ・テープが画面の外へ切れていないか（body は overflow-x: hidden なので scrollWidth では分からない）
-      const cut = await page.evaluate(() => [...document.querySelectorAll('.handnote, .tape, .cap, .pill')].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).map((el) => el.textContent.trim() || el.className));
+      const cut = await page.evaluate(() => [...document.querySelectorAll('.handnote, .tape, .cap, .pill, .only')].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).map((el) => el.textContent.trim() || el.className));
       if (cut.length) note(`${lang} ${width}px: 画面の外へ切れている: ${cut.join(' / ')}`);
+      // 1 段のとき、ヒーローの録画ボタンは左右の真ん中
+      if (width < 900) {
+        const off = await page.evaluate(() => { const r = document.querySelector('.hero .recdot').getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - innerWidth / 2); });
+        if (off > 1.5) note(`${lang} ${width}px: 録画ボタンが真ん中から ${off.toFixed(1)}px ずれている`);
+      }
       // 見出しが 3 行以上に折れていないか（文節の途中で折れた兆候）
       const tall = await page.evaluate(() => [...document.querySelectorAll('.headline')].filter((h) => h.getBoundingClientRect().height > parseFloat(getComputedStyle(h).lineHeight) * 2.6).map((h) => h.textContent.trim()));
       if (tall.length) note(`${lang} ${width}px: 見出しが 3 行以上: ${tall.join(' / ')}`);
