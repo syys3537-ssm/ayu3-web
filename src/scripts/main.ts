@@ -37,6 +37,8 @@ interface ProgressScene {
   el: HTMLElement;
   kind: string;
   apply: (p: number) => void;
+  /** 場面ごとに進み具合の測り方を変えたいとき（無ければ場面全体の位置から測る） */
+  progress?: (vh: number) => number;
 }
 
 const scenes: ProgressScene[] = [];
@@ -92,6 +94,13 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-progress]')) {
         apply(p) {
           strip.style.transform = `translate3d(${(-p * shift).toFixed(1)}px, 0, 0)`;
         },
+        // 帯は**写真の列が画面にしっかり入ってから**流し始める（場面の見出しが見えた時点で動かすと、
+        // 列が見える頃には 1 枚目が左へ流れてしまっている。2026-10-06 ユーザー指摘）。
+        // 列の上端が画面の高さの 45% まで上がったら動き出し、上端が 5% に着くまでに流し切る。
+        progress(vh) {
+          const top = wrap.getBoundingClientRect().top;
+          return clamp((vh * 0.45 - top) / (vh * 0.4), 0, 1);
+        },
       });
     }
   }
@@ -122,6 +131,10 @@ if (reduced) {
     ticking = false;
     const vh = innerHeight;
     for (const s of scenes) {
+      if (s.progress) {
+        s.apply(s.progress(vh));
+        continue;
+      }
       const r = s.el.getBoundingClientRect();
       const p =
         s.el.dataset.pin !== undefined

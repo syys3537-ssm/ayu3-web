@@ -49,6 +49,12 @@ const fs = require('fs');
     // 動きあり: 途中までスクロールした状態（点が灯る・帯が流れる）
     {
       const { ctx, page } = await open(url, { viewport: { width: 390, height: 812 } });
+      // 帯は、写真の列が画面に入りきった時点ではまだ動いていない（1 枚目が見える）
+      await page.evaluate(() => { const el = document.querySelector('.film-window'); scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight * 0.55); });
+      await page.waitForTimeout(500);
+      const early = await page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector('[data-strip]')).transform).m41);
+      if (Math.abs(early) > 1) note(`${lang}: 帯が、列が画面に入った時点でもう ${early.toFixed(0)}px 流れている`);
+      await page.screenshot({ path: `${outDir}/${lang}-390-film-enter.png` });
       for (const sel of ['.five', '.week', '.film']) {
         await page.evaluate((s) => { const el = document.querySelector(s); scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight * 0.35); }, sel);
         await page.waitForTimeout(900);

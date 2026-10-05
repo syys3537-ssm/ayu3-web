@@ -22,7 +22,9 @@ const [left, right, main] = HERO_CARDS;
 
 <header class="hero scene" aria-label={t.hero.ariaLabel}>
   <div class="top">
-    <span class="wordmark" aria-hidden="true"><i></i>AYU3</span>
+    <span class="wordmark">
+      <img src={withBase('media/app-icon-232.png')} alt="" width="40" height="40" decoding="async" />AYU3
+    </span>
     <a class="lang" href={withBase(t.langSwitch.href)} hreflang={t.langSwitch.hrefLang} rel="alternate">
       {t.langSwitch.label}
     </a>
@@ -81,21 +83,22 @@ const [left, right, main] = HERO_CARDS;
     align-items: center;
     max-width: 62rem;
     margin: 0 auto;
-    padding: 0.5rem 0 1.2rem;
+    padding: 0.9rem 0 1.2rem;
   }
   .wordmark {
     display: flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.7rem;
     font-size: 0.95rem;
     letter-spacing: 0.3em;
     font-weight: 600;
   }
-  .wordmark i {
-    width: 13px;
-    height: 13px;
-    border-radius: 50%;
-    background: var(--red);
+  /* 冒頭にアプリアイコン（ホーム画面で見るのと同じ顔。2026-10-06 ユーザー要望） */
+  .wordmark img {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 22%;
+    box-shadow: 0 4px 12px rgba(11, 10, 9, 0.22);
     display: block;
   }
   /* 言語切り替え — 右上に静かに置く。タップ領域は 44px 以上 */
