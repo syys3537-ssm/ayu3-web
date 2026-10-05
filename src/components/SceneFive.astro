@@ -1,180 +1,72 @@
 ---
 /**
- * Scene 3 — 5つの瞬間。
- * アプリのホームと同じ「5つの点」の語彙。スクロールで点がひとつずつ灯り、
- * その日の断片（女性ペルソナの1日）が1枚ずつ現れる（pinned・main.tsが進行を制御）。
+ * 場面 3 — 今日は、何を残す？
+ * 5 つの点が 1 つずつ灯り、その日の 1 枚が置かれていく（main.ts の data-progress="dots"）。
+ * JS なし・reduced motion では 5 枚とも置かれた状態。
  */
-import { withBase } from '../lib/site';
-import { WOMAN_DAY } from '../lib/moments';
 import { COPY, type Lang } from '../lib/copy';
+import { WOMAN_DAY } from '../lib/moments';
+import Card from './Card.astro';
+import Headline from './Headline.astro';
 
 interface Props {
   lang?: Lang;
 }
 const { lang = 'ja' } = Astro.props;
 const t = COPY[lang].five;
+// 扇の並び（左から右へ。中央が少し上）
+const FAN = [
+  { x: 0, y: 14, r: -9 },
+  { x: 17.5, y: 4, r: -4 },
+  { x: 35, y: 0, r: 1 },
+  { x: 52.5, y: 4, r: 5 },
+  { x: 70, y: 14, r: 10 },
+];
 ---
 
-<section class="five" data-progress="dots" data-pin aria-labelledby="h-five">
-  <div class="pin">
-    <p class="kicker" data-reveal>{t.kicker}</p>
-    <h2 class="headline" id="h-five" data-reveal>{t.headline[0]}</h2>
-
-    <div class="dots" data-reveal role="img" aria-label={t.dotsAria}>
+<section class="scene five" data-progress="dots" aria-labelledby="h-five">
+  <div class="wrap">
+    <div data-reveal>
+      <p class="kicker">{t.kicker}</p>
+      <Headline phrases={t.headline} lang={lang} id="h-five" />
+    </div>
+    <div class="dots" role="img" aria-label={t.dotsAria}>
       {WOMAN_DAY.map(() => <span class="dot" />)}
-      {/* 既定値はno-js用の完成形。JSがスクロールに応じて書き換える */}
-      <span class="count num" data-count aria-hidden="true">5 / 5</span>
     </div>
-
-    <div class="moments-wrap">
-      <ul class="moments" data-moments>
-        {
-          WOMAN_DAY.map((m) => (
-            <li class="moment">
-              <picture>
-                <source srcset={withBase(`media/${m.id}-480w.avif`)} type="image/avif" />
-                <img
-                  src={withBase(`media/${m.id}-480w.jpg`)}
-                  alt={m.alt[lang]}
-                  width="480"
-                  height="853"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </picture>
-              <time class="mincho">{m.time}</time>
-            </li>
-          ))
-        }
-      </ul>
+    <div class="stage" data-moments>
+      {
+        WOMAN_DAY.map((m, i) => (
+          <Card
+            id={m.id}
+            w={m.w}
+            sig={m.sig}
+            alt={m.alt[lang]}
+            class="moment"
+            style={`--w:30%;--x:${FAN[i]!.x}%;--y:${FAN[i]!.y}%;--r:${FAN[i]!.r}deg${m.pos ? `;--pos:${m.pos}` : ''}`}
+          />
+        ))
+      }
     </div>
-
-    <p class="note" data-reveal>
-      {t.body[0]}<br />
-      {t.body[1]}
-    </p>
+    <p class="note" data-reveal>{t.body.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
   </div>
 </section>
 
 <style>
-  .five {
-    /* pinの尺 = 点5つが灯りきるまでのスクロール量 */
-    height: 320vh;
-  }
-  html.no-js .five,
-  .five.static {
-    height: auto;
-  }
-  .pin {
-    position: sticky;
-    top: 0;
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 3rem 1.5rem;
-    overflow: hidden;
-  }
-  .five.static .pin,
-  html.no-js .pin {
-    position: static;
-  }
-
-  /* ---- 5つの点（アプリのホームと同じ: 10px・埋まり琥珀・空きは紙の輪郭） ---- */
   .dots {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 2.6rem;
+    margin-top: 1.4rem;
   }
-  .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    border: 1px solid var(--paper-25);
-    transition:
-      background var(--d-quick) var(--ease),
-      border-color var(--d-quick) var(--ease);
-  }
-  .dot.on {
+  /* この場面の点は琥珀で灯る（今日の器が満ちていく） */
+  .dots :global(.dot.on) {
     background: var(--amber);
-    border-color: transparent;
+    border-color: var(--amber);
   }
-  .count {
-    margin-left: 8px;
-    font-size: 0.78rem;
-    color: var(--paper-60);
-    font-variant-numeric: tabular-nums;
+  .stage {
+    aspect-ratio: 342 / 248;
+    margin-top: 2rem;
   }
-
-  /* ---- 5つの断片 ---- */
-  .moments-wrap {
-    width: 100%;
-    margin: 3rem 0 2.6rem;
-    display: flex;
-    justify-content: center;
-  }
-  .moments {
-    list-style: none;
-    display: flex;
-    gap: clamp(0.8rem, 2vw, 1.4rem);
-    overflow-x: auto;
-    scrollbar-width: none;
-    padding: 0 1.5rem;
-    max-width: 100%;
-  }
-  .moments::-webkit-scrollbar {
-    display: none;
-  }
-  .moment {
-    flex: 0 0 auto;
-    width: clamp(120px, 30vw, 168px);
-    position: relative;
-  }
-  html.js .moment {
-    opacity: 0;
-    transform: translateY(12px) scale(0.98);
-    transition:
-      opacity var(--d-slow) var(--ease),
-      transform var(--d-slow) var(--ease);
-  }
-  html.js .moment.on {
-    opacity: 1;
-    transform: none;
-  }
-  .moment img {
-    border-radius: var(--radius);
-    background: var(--ink-2);
-  }
-  .moment time {
-    position: absolute;
-    left: 0.7rem;
-    bottom: 0.55rem;
-    font-size: 0.8rem;
-    color: var(--paper-85);
-    letter-spacing: 0.06em;
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* JSなしでも「5つ灯った今日」として完全に読める */
-  html.no-js .dot {
-    background: var(--amber);
-    border-color: transparent;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .five {
-      height: auto;
-    }
-    .pin {
-      position: static;
-    }
-    html.js .moment,
-    .dot {
-      opacity: 1;
-      transform: none;
+  @media (min-width: 900px) {
+    .five .wrap {
+      max-width: 34rem;
     }
   }
 </style>

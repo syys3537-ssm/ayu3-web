@@ -3,7 +3,6 @@
  * - [data-reveal]      … 視界に入ったら .on（出現はCSS側）
  * - [data-progress]    … スクロール進行を各シーンの演出へ変換
  * - video[data-clip]   … 視界内だけ再生・タイムコード更新
- * - [data-finishes]    … 仕上がりの3秒周期の切り替え
  * スクロールジャックはしない。読むこと・止めることを常に優先する。
  */
 
@@ -84,6 +83,9 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-progress]')) {
       };
       measure();
       addEventListener('resize', measure, { passive: true });
+      // 動きありでは帯をスクロールで流す（窓は overflow: hidden）。手で送る窓ではなくなるので、
+      // キーボードの止まり先から外す（reduced motion / JS なしでは横スクロールの窓として残す）
+      if (!reduced) wrap.removeAttribute('tabindex');
       scenes.push({
         el,
         kind,
@@ -111,8 +113,9 @@ for (const el of document.querySelectorAll<HTMLElement>('[data-progress]')) {
 }
 
 if (reduced) {
-  // 動きなしでも内容が完全に伝わる最終状態へ
-  for (const s of scenes) s.apply(1);
+  // 動きなしでも内容が完全に伝わる最終状態へ。
+  // 帯（film）は動かさない: reduced motion では窓が横スクロールになり、手で送れる（SceneFilm.astro）
+  for (const s of scenes) if (s.kind !== 'film') s.apply(1);
 } else if (scenes.length > 0) {
   let ticking = false;
   const update = () => {
@@ -169,31 +172,4 @@ if (video) {
       });
     }
   }
-}
-
-/* ---------- 仕上がりの切り替え（3秒ごと・視界内のみ） ---------- */
-const stage = document.querySelector<HTMLElement>('[data-finishes]');
-if (stage && !reduced) {
-  const variants = stage.querySelectorAll<HTMLElement>('.variant');
-  let cur = 0;
-  let timer: ReturnType<typeof setInterval> | undefined;
-  const step = () => {
-    variants[cur]!.classList.remove('cur');
-    cur = (cur + 1) % variants.length;
-    variants[cur]!.classList.add('cur');
-  };
-  const sio = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries) {
-        if (e.isIntersecting && timer === undefined) {
-          timer = setInterval(step, 3000);
-        } else if (!e.isIntersecting && timer !== undefined) {
-          clearInterval(timer);
-          timer = undefined;
-        }
-      }
-    },
-    { threshold: 0.3 },
-  );
-  sio.observe(stage);
 }

@@ -1,56 +1,95 @@
 /**
  * 2言語のコピー辞書。
  * 英語は新規に書き起こさず、出荷済みの文言を正とする:
- * アプリ内ローカリゼーション（Localizable.xcstrings）、App Store説明文（docs/APPSTORE.md Part 2-EN）、
- * ストアスライド（store_screenshots）。
+ * アプリ内ローカリゼーション（Localizable.xcstrings）、App Store説明文（docs/APPSTORE.md）、
+ * ストアスライド B 案「スクラップ」（../03sec/store_screenshots/src/app/b/page.tsx の COPY）。
+ *
+ * 2026-10-05: サイトを A 案「紙のスクラップ帳」に作り替えた（docs/REDESIGN_PLAN.md）。
+ * 見出しはストアの 6 枚と同じ言葉。場面は Hero → Clip → Five → Week → Film → Finish → Memory → Lookback → Plus → End。
+ *
+ * 型の決まり: 要素数が決まっているものはタプルにする（`npm run build` = `astro check && astro build` が、
+ * ja / en の片方の入れ忘れ・数の食い違いを落とす）。
  */
 export type Lang = 'ja' | 'en';
 
+/** 見出しの文節。各要素は途中で折り返さない（ja は詰めて、en は空白でつなぐ） */
+export type Phrases = [string, ...string[]];
+
 export interface SceneCopy {
   meta: { title: string; description: string };
-  hero: { tagline: string; sub: string; ariaLabel: string };
+  hero: {
+    headline: Phrases;
+    sub: string;
+    /** 録画ボタンの横の手書き「これだけ」 */
+    only: string;
+    /** 5 つの点の下「1日5本まで」 */
+    limit: string;
+    recAria: string;
+    dotsAria: string;
+    cardsAria: string;
+    cta: string;
+    fine: string;
+    ariaLabel: string;
+  };
   clip: {
     kicker: string;
-    headline: string[]; // 2要素なら間にモバイル用改行が入る
+    headline: Phrases;
     body: string[];
+    note: string;
     videoAria: string;
   };
   five: {
     kicker: string;
-    headline: string[];
+    headline: Phrases;
     dotsAria: string;
     body: string[];
   };
-  film: { kicker: string; headline: string[]; body: string[] };
+  week: {
+    headline: Phrases;
+    sub: string;
+    days: [string, string, string, string, string, string, string];
+    rest: string;
+    tape: string;
+    note: string;
+    aria: string;
+    /** 「2本」のように、その日の本数を読み上げる（{n} を数字に置き換える） */
+    countAria: string;
+  };
+  film: { kicker: string; headline: Phrases; note: string; body: string[]; aria: string };
   finish: {
     kicker: string;
-    headline: string[];
-    names: string[]; // アプリのエフェクト表示名（そのまま/Original の順で4種）
+    headline: Phrases;
+    sub: string;
+    /** アプリのエフェクト表示名（そのまま / あたたかい記憶 / モノクロ / セピア / トイカメラ） */
+    names: [string, string, string, string, string];
+    /** 新しい仕上がりに貼るテープ。空文字にすると出ない（次の機能版で外す） */
+    newLabel: string;
     altPrefix: string;
     body: string[];
   };
-  /** 1.3.0: リールを手描きの絵のように描き直す「いつかの記憶」。画像はアプリ同梱のモデルで描いた本物 */
+  /** リールを手描きの絵のように描き直す「いつかの記憶」。画像はアプリ同梱のモデルで描いた本物 */
   memory: {
     kicker: string;
-    headline: string[];
+    headline: Phrases;
     beforeLabel: string;
     afterLabel: string;
     pairAria: string;
     body: string[];
   };
-  month: {
-    kicker: string;
-    headline: string[];
-    calTitle: string;
-    calDescription: string;
+  lookback: {
+    headline: Phrases;
+    ago: string;
+    today: string;
+    pairAria: string;
     body: string[];
   };
   plus: {
     marksAria: string;
     kicker: string;
-    headline: string[];
+    headline: Phrases;
     /** Free / Plus の比較表。行はアプリの Paywall（PlusView）の実物と同一に保つ */
     compareAria: string;
+    featureHeader: string;
     compare: { name: string; detail?: string; free: string; plus: string }[];
     /** null = 金額を出さない（priceLineだけを静かに置く）。
      * アプリはStoreKitのdisplayPriceでストアフロント価格を出すため、
@@ -60,9 +99,11 @@ export interface SceneCopy {
     small: string[];
   };
   end: {
+    headline: Phrases;
+    pills: [string, string, string];
     iconAlt: string;
     memory: string;
-    headline: string;
+    tagline: string;
     cta: string;
     fine: string;
     privacy: string;
@@ -84,38 +125,60 @@ export const COPY: Record<Lang, SceneCopy> = {
         'ときどき、リールに特別なエフェクトがかかって、遠い日の思い出のような「いつかの記憶」になります。iPhone向け・無料。',
     },
     hero: {
-      tagline: '3秒ずつ、人生を歩む。',
-      sub: '編集なしの、3秒動画日記。',
-      ariaLabel: 'AYU3 — 3秒ずつ、人生を歩む。',
+      headline: ['きょうも、', '3秒。'],
+      sub: '撮るだけ。編集も、保存ボタンもない',
+      only: 'これだけ',
+      limit: '1日5本まで',
+      recAria: '録画ボタン',
+      dotsAria: '今日の5本のうち、3本を撮ったところ',
+      cardsAria: '3秒の記録が3枚。とうもろこしを食べる子ども、焚き火を囲む夜、乾杯の笑顔',
+      cta: 'App Store で手に入れる',
+      fine: 'iPhone向け・無料',
+      ariaLabel: 'AYU3 — きょうも、3秒。編集なしの3秒動画日記',
     },
     clip: {
       kicker: '編集なしの3秒動画日記',
       headline: ['残したい瞬間だけ、', '3秒。'],
-      body: ['長く残さなくていい。編集も、保存ボタンもいらない。', '撮ったら、その場でおしまい。'],
+      body: ['長く残さなくていい。編集も、保存ボタンもいらない。'],
+      note: '撮ったら、おしまい',
       videoAria: '3秒のクリップの例。夜のソファで本を読んでいる手元',
     },
     five: {
       kicker: '1日にとれるのは、5本まで',
-      headline: ['今日は、何を残す？'],
+      headline: ['今日は、', '何を残す？'],
       dotsAria: '今日の5つの点。撮るたびにひとつ灯る',
       body: [
         'かぎりがあるから、なんでもない瞬間が選ばれていく。',
         '撮り逃した日を、責めたりはしない。',
       ],
     },
+    week: {
+      headline: ['毎日が、', 'たまっていく。'],
+      sub: '撮り逃した日は、空いたまま。それでいい',
+      days: ['月', '火', '水', '木', '金', '土', '日'],
+      rest: 'おやすみ',
+      tape: '9月 1週目',
+      note: 'カレンダーが、埋まっていく',
+      aria: 'ある1週間の記録。撮った日には写真が置かれ、撮らなかった木曜は空いたまま',
+      countAria: '{n}本',
+    },
     film: {
-      kicker: '3秒 × 5本が、ひと続きに',
-      headline: ['毎日が、1本の映画に。'],
+      kicker: '3秒 × 5本 = 15秒の日記',
+      headline: ['つなげたら、', '映画。'],
+      note: '勝手に、できあがる',
       body: ['つなぎ合わせるのは、アプリの仕事。', '3日つづけると、はじめての1本ができあがる。'],
+      aria: '5本の記録がひと続きに並ぶ。赤ちゃんの昼寝から、歩けるようになった今まで',
     },
     finish: {
-      kicker: 'エフェクトは自動・毎回抽選',
-      headline: ['開くまで、わからない。'],
-      names: ['そのまま', 'あたたかい記憶', 'モノクロ', 'セピア'],
+      kicker: '開くまで、わからない',
+      headline: ['色は、', 'おまかせ。'],
+      sub: '明るさや時間に合わせて、勝手に仕上がる',
+      names: ['そのまま', 'あたたかい記憶', 'モノクロ', 'セピア', 'トイカメラ'],
+      newLabel: 'あたらしい',
       altPrefix: '仕上がり',
       body: [
-        '明るさや時間帯に合わせて、仕上がりは自動で決まる。',
         '夜の帰り道、昼のひだまり、いつかのセピア。',
+        'ときどき、偶然かわいく撮れたトイカメラ。',
         '同じ毎日が、すこしずつ違う顔で残っていく。',
       ],
     },
@@ -131,13 +194,13 @@ export const COPY: Record<Lang, SceneCopy> = {
         'Plus なら、どのリールも好きなときに「いつかの記憶」で見られる。すべて iPhone の中で。',
       ],
     },
-    month: {
-      kicker: '動画が、日記になる',
-      headline: ['今日の3秒は、', '今日しか撮れない。'],
-      calTitle: '2026年8月',
-      calDescription:
-        '2026年8月のカレンダー。撮った日にだけ、その日の記録の数だけ琥珀色の点が灯る。',
+    lookback: {
+      headline: ['見返すと、', 'なつかしい。'],
+      ago: '2年前',
+      today: 'きょう',
+      pairAria: '同じ子の2年前と今日。昼寝をしていた赤ちゃんが、手をつないで歩いている',
       body: [
+        '3秒でも、あの日の思い出まで戻ってくる。',
         'カレンダーから日を選べば、その日がひとつづきに再生。',
         '1か月をまとめれば、あなたの短編映画になる。',
       ],
@@ -145,8 +208,9 @@ export const COPY: Record<Lang, SceneCopy> = {
     plus: {
       marksAria: '5つの点に、5つの星が加わる',
       kicker: 'AYU3 Plus',
-      headline: ['もっと残したい日もある。'],
+      headline: ['もっと残したい', '日もある。'],
       compareAria: 'Free と Plus の機能比較',
+      featureHeader: '機能',
       compare: [
         { name: '3秒撮影', free: '○', plus: '○' },
         { name: '1日の記録', free: '5本', plus: '10本' },
@@ -166,10 +230,12 @@ export const COPY: Record<Lang, SceneCopy> = {
       ],
     },
     end: {
+      headline: ['記録は、', 'あなたのもの。'],
+      pills: ['アカウントなし', 'オフラインでも撮れる', '写真にも保存できる'],
       iconAlt: 'AYU3のアプリアイコン',
       memory: '何気ない今日も、いつか大切な記憶になる。',
-      headline: '3秒ずつ、人生を歩む。',
-      cta: 'App Store で手に入れる',
+      tagline: '3秒ずつ、人生を歩む。',
+      cta: 'App Store で手に入れる',
       fine: 'iPhone向け・無料（AYU3 Plusはアプリ内購入）',
       privacy: '記録は端末の中と、あなたの iCloud だけ。AYU3 のサーバーはありません。iCloud バックアップ（任意）をオンにすれば、機種を変えても記録はそのまま。',
       navAria: '関連リンク',
@@ -189,40 +255,61 @@ export const COPY: Record<Lang, SceneCopy> = {
         'turns a reel into a distant memory. For iPhone. Free.',
     },
     hero: {
-      // 「3 seconds」で泣き別れしないようNBSPで結ぶ
-      tagline: 'Walking through life, 3 seconds at a time.',
-      sub: 'A video diary. No editing.',
-      ariaLabel: 'AYU3 — Walking through life, 3 seconds at a time.',
+      headline: ['3 seconds', 'a day.'],
+      sub: 'Just record. No editing, no saving.',
+      only: 'That’s it',
+      limit: 'Up to 5 a day',
+      recAria: 'The record button',
+      dotsAria: 'Three of today’s five clips recorded',
+      cardsAria: 'Three 3-second clips: a child eating corn, a night by the campfire, a smile over a toast',
+      cta: 'Download on the App Store',
+      fine: 'For iPhone · Free',
+      ariaLabel: 'AYU3 — 3 seconds a day. A video diary with no editing',
     },
     clip: {
       kicker: 'A 3-second video diary',
       headline: ['Keep today,', 'in 3 seconds.'],
-      body: ['You don’t have to keep much. No editing, no save button.', 'Record, and you’re done.'],
+      body: ['You don’t have to keep much. No editing, no save button.'],
+      note: 'Record, and you’re done.',
       videoAria: 'A sample 3-second clip: reading a book on the sofa at night',
     },
     five: {
       kicker: 'Five clips a day. That’s the limit.',
-      headline: ['What will you keep today?'],
+      headline: ['What will you', 'keep today?'],
       dotsAria: 'Today’s five dots. One lights up with every clip.',
       body: [
         'Because there’s a limit, the ordinary moments get chosen.',
         'And a missed day is never held against you.',
       ],
     },
+    week: {
+      headline: ['Days', 'add up.'],
+      sub: 'Missed a day? Leave it blank.',
+      days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      rest: 'rest',
+      tape: 'Sept, week 1',
+      note: 'The calendar fills in',
+      aria: 'One week of clips. Recorded days carry a photo; the Thursday that was missed stays blank',
+      countAria: '{n} clips',
+    },
     film: {
-      kicker: '5 clips × 3 sec, in one piece',
-      headline: ['Every day, a little film.'],
+      kicker: '3 sec × 5 clips = a 15-second diary',
+      headline: ['Join them:', 'a film.'],
+      note: 'Made on its own',
       body: ['Stitching them together is the app’s job.', 'Record on three days, and your first little film appears.'],
+      aria: 'Five clips in one strip, from a napping baby to a toddler walking hand in hand',
     },
     finish: {
-      kicker: 'Effects picked automatically',
-      headline: ['You won’t know until you watch.'],
-      names: ['Original', 'Warm memory', 'Monochrome', 'Sepia'],
-      altPrefix: 'The same clip with the finish',
+      kicker: 'You won’t know until you watch.',
+      headline: ['The look?', 'Automatic.'],
+      sub: 'Matched to the light and time of day',
+      names: ['Original', 'Warm memory', 'Monochrome', 'Sepia', 'Toy Camera'],
+      newLabel: 'New',
+      altPrefix: 'A clip with the finish',
       body: [
-        'Each clip is finished to match its light and time of day.',
         'A night walk home, a sunlit noon, a sudden sepia —',
-        'the same everyday life, kept in slightly different faces.',
+        'and now and then, a lucky shot from a toy camera.',
+        'The same everyday life, kept in slightly different faces.',
       ],
     },
     memory: {
@@ -237,13 +324,13 @@ export const COPY: Record<Lang, SceneCopy> = {
         'With Plus, watch any reel as a Distant Memory whenever you like. All on your iPhone.',
       ],
     },
-    month: {
-      kicker: 'Videos become a diary',
-      headline: ['Today’s 3 seconds', 'can only be recorded today.'],
-      calTitle: 'August 2026',
-      calDescription:
-        'A calendar of August 2026. Only the days you recorded carry amber dots — one per clip.',
+    lookback: {
+      headline: ['Look back.', 'Feel it again.'],
+      ago: '2 years ago',
+      today: 'today',
+      pairAria: 'The same child two years ago and today: a napping baby, and a toddler walking hand in hand',
       body: [
+        'Even 3 seconds bring the day back.',
         'Pick a day on the calendar to play it in one piece.',
         'Play a whole month, and it becomes your own short film.',
       ],
@@ -251,8 +338,9 @@ export const COPY: Record<Lang, SceneCopy> = {
     plus: {
       marksAria: 'Five stars join the five dots',
       kicker: 'AYU3 Plus',
-      headline: ['Some days, you want to keep more.'],
+      headline: ['Some days,', 'you want to keep more.'],
       compareAria: 'Feature comparison between Free and Plus',
+      featureHeader: 'Feature',
       compare: [
         { name: '3-second clips', free: '○', plus: '○' },
         { name: 'Clips per day', free: '5', plus: '10' },
@@ -273,10 +361,12 @@ export const COPY: Record<Lang, SceneCopy> = {
       ],
     },
     end: {
+      headline: ['Your diary', 'is yours alone.'],
+      pills: ['No account', 'Works offline', 'Save to Photos too'],
       iconAlt: 'The AYU3 app icon',
       memory: 'Even an ordinary today will someday be a treasured memory.',
-      headline: 'Walking through life, 3 seconds at a time.',
-      cta: 'Download on the App Store',
+      tagline: 'Walking through life, 3\u00a0seconds at a time.',
+      cta: 'Download on the App Store',
       fine: 'For iPhone · Free (AYU3 Plus is an in-app purchase)',
       privacy: 'Your recordings stay on your device and in your own iCloud. AYU3 has no servers. Turn on the optional iCloud backup and your diary follows you to a new phone.',
       navAria: 'Related links',

@@ -1,0 +1,139 @@
+---
+/**
+ * 場面 4 — 毎日が、たまっていく。
+ * ある 1 週間。撮った日には写真が置かれ（同じ日に何本か撮った日は紙が重なる）、撮り逃した木曜は空いたまま。
+ * スクロールで 1 日ずつ置かれる（main.ts の data-progress="days" が .rec に .on を付ける）。
+ */
+import { COPY, type Lang } from '../lib/copy';
+import { MAN_WEEK } from '../lib/moments';
+import Card from './Card.astro';
+import Tape from './Tape.astro';
+import Doodle from './Doodle.astro';
+import Headline from './Headline.astro';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ja' } = Astro.props;
+const t = COPY[lang].week;
+const ROT = [-3, 2, -2, 3, -3, 2, -2];
+---
+
+<section class="scene week" data-progress="days" aria-labelledby="h-week">
+  <div class="wrap">
+    <div data-reveal>
+      <Headline phrases={t.headline} lang={lang} id="h-week" />
+      <p class="sub">{t.sub}</p>
+    </div>
+    <ul class="grid" aria-label={t.aria}>
+      {
+        MAN_WEEK.map((day, i) => (
+          <li class="day rec">
+            {day.photo ? (
+              <div class="pile">
+                {Array.from({ length: day.n - 1 }, (_, k) => (
+                  <span class={`behind b${k + 1}`} style={`--rb:${ROT[i]! + (k + 1) * 3}deg`} aria-hidden="true" />
+                ))}
+                <Card
+                  id={day.photo.id}
+                  w={day.photo.w}
+                  sig={day.photo.sig}
+                  alt={day.photo.alt[lang]}
+                  class="flow"
+                  style={`--w:100%;--ar:3/4;--r:${ROT[i]}deg`}
+                />
+              </div>
+            ) : (
+              <div class="rest" style={`--r:${ROT[i]}deg`}>
+                {t.rest}
+              </div>
+            )}
+            <div class="meta">
+              <span>{t.days[i]}</span>
+              <span class="count" role="img" aria-label={t.countAria.replace('{n}', String(day.n))}>
+                {[0, 1, 2, 3, 4].map((k) => <i class:list={{ on: k < day.n }} />)}
+              </span>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+    <div class="foot" data-reveal>
+      <Tape label={t.tape} style="--x:38%;--y:0%;--w:7.4rem;--r:-4deg" />
+      <span class="handnote end" style="--x:2%;--y:54%;--r:-3deg">{t.note}</span>
+      <Doodle kind="sparkle" amber style="--x:6%;--y:20%;--s:1.9rem" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.3rem 1.1rem;
+    margin-top: 2.8rem;
+  }
+  .pile {
+    position: relative;
+  }
+  /* 後ろの紙 = その日の他の本 */
+  .behind {
+    position: absolute;
+    inset: 0;
+    background: var(--sheet);
+    border-radius: 8% / 6%;
+    box-shadow: 0 8px 20px rgba(11, 10, 9, 0.14);
+    transform: translate(8%, -6%) rotate(var(--rb, 5deg));
+  }
+  .behind.b2 {
+    transform: translate(15%, -11%) rotate(var(--rb, 8deg));
+  }
+  .rest {
+    aspect-ratio: 3 / 4.25;
+    border: 2px dashed rgba(11, 10, 9, 0.25);
+    border-radius: 8% / 6%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--hand);
+    color: var(--ink-55);
+    transform: rotate(var(--r, 3deg));
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+    font-family: var(--hand);
+    color: var(--brown);
+    font-size: 0.95rem;
+    line-height: 1.2;
+  }
+  .count {
+    display: inline-flex;
+    gap: 0.22rem;
+  }
+  .count i {
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    border: 1.5px solid rgba(11, 10, 9, 0.3);
+    display: block;
+  }
+  .count i.on {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .foot {
+    position: relative;
+    height: 4.6rem;
+    margin-top: 1rem;
+  }
+  @media (min-width: 900px) {
+    .week .wrap {
+      max-width: 30rem;
+    }
+  }
+</style>

@@ -1,121 +1,85 @@
 ---
 /**
- * Scene 5 — 仕上がりは、開くまでわからない。
- * 同じ1本が静かに別の表情になる。画像はアプリ本体のエフェクトエンジンで
- * 生成された実物（store_screenshots のエフェクト帯を分割したもの）。
- * 切り替えはmain.tsが3秒周期で行う。reduced motionでは4枚を並べて見せる。
+ * 場面 6 — 色は、おまかせ。
+ * 仕上がり 5 枚を並べて見せる。画像はアプリ本体のエフェクトエンジンで描いた実物
+ * （そのまま / あたたかい記憶 / モノクロ / セピア = 同じ 1 枚。トイカメラ = 公園。1.5.0 で加わった）。
  * エフェクト名はアプリの表示名（Localizable.xcstrings）に一致させる。
  */
-import { withBase } from '../lib/site';
 import { COPY, type Lang } from '../lib/copy';
+import { LOOKS } from '../lib/moments';
+import Card from './Card.astro';
+import Tape from './Tape.astro';
+import Doodle from './Doodle.astro';
+import Headline from './Headline.astro';
 
 interface Props {
   lang?: Lang;
 }
 const { lang = 'ja' } = Astro.props;
 const t = COPY[lang].finish;
-const FINISHES = t.names.map((name, i) => ({
-  id: `effect-${i}`,
-  name,
-  alt: lang === 'ja' ? `${t.altPrefix}「${name}」を当てた同じクリップ` : `${t.altPrefix} “${name}”`,
-}));
+const ROT = [-4, 3, 2, -3, -2];
+const altFor = (name: string) => (lang === 'ja' ? `${t.altPrefix}「${name}」` : `${t.altPrefix} “${name}”`);
 ---
 
 <section class="scene finish" aria-labelledby="h-finish">
-  <p class="kicker" data-reveal>{t.kicker}</p>
-  <h2 class="headline" id="h-finish" data-reveal>{t.headline[0]}</h2>
-
-  <div class="stage" data-finishes data-reveal>
-    <div class="stack">
+  <div class="wrap">
+    <div data-reveal>
+      <p class="kicker">{t.kicker}</p>
+      <Headline phrases={t.headline} lang={lang} id="h-finish" />
+      <p class="sub">{t.sub}</p>
+    </div>
+    <ul class="looks" data-reveal>
       {
-        FINISHES.map((f, i) => (
-          <figure class="variant" class:list={{ cur: i === 0 }}>
-            <picture>
-              <source srcset={withBase(`media/${f.id}.avif`)} type="image/avif" />
-              <img
-                src={withBase(`media/${f.id}.jpg`)}
-                alt={f.alt}
-                width="400"
-                height="706"
-                loading="lazy"
-                decoding="async"
-              />
-            </picture>
-            <figcaption class="name">{f.name}</figcaption>
-          </figure>
+        LOOKS.map((id, i) => (
+          <li class:list={['look', { new: i === 4 }]}>
+            <Card
+              id={id}
+              sig={i === 4 ? '2026/9/7 15:33' : '2026/9/3 8:12'}
+              alt={altFor(t.names[i]!)}
+              class="flow"
+              style={`--w:100%;--ar:3/4.3;--r:${ROT[i]}deg`}
+            />
+            <p class="cap">{t.names[i]}</p>
+            {i === 0 && <Tape style="--x:30%;--y:-3%;--w:4.6rem;--r:8deg" />}
+            {i === 4 && t.newLabel && <Tape label={t.newLabel} style="--x:22%;--y:-2.2%;--w:7rem;--r:-7deg" />}
+            {i === 4 && <Doodle kind="sparkle" amber style="--x:94%;--y:8%;--s:1.7rem" />}
+          </li>
         ))
       }
-    </div>
+    </ul>
+    <p class="note" data-reveal>{t.body.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
   </div>
-
-  <p class="note" data-reveal>
-    {t.body[0]}<br />
-    {t.body[1]}<br />
-    {t.body[2]}
-  </p>
 </section>
 
 <style>
-  .stage {
-    margin: 3.4rem 0 4.4rem;
+  .looks {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.7rem 1.2rem;
+    margin-top: 2.6rem;
   }
-  .stack {
+  .look {
     position: relative;
-    width: min(66vw, 264px);
-    aspect-ratio: 400 / 706;
   }
-  .variant {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity var(--d-long) var(--ease);
+  /* あたらしい仕上がりは 1 枚だけ大きく、中央に */
+  .look.new {
+    grid-column: 1 / -1;
+    width: 62%;
+    margin: 0.4rem auto 0;
   }
-  .variant.cur {
-    opacity: 1;
-  }
-  .variant img {
-    border-radius: var(--radius);
-    background: var(--ink-2);
-  }
-  .name {
-    position: absolute;
-    left: 50%;
-    bottom: -2.6rem;
-    transform: translateX(-50%);
-    font-size: 0.82rem;
-    letter-spacing: 0.16em;
-    color: var(--amber);
-    white-space: nowrap;
-  }
-  :global(html[lang='en']) .name {
-    letter-spacing: 0.1em;
-  }
-
-  /* reduced motion / no-js — 切り替えの代わりに4枚を静かに並べる */
-  @media (prefers-reduced-motion: reduce) {
-    .stack {
+  @media (min-width: 900px) {
+    .finish .wrap {
+      max-width: 56rem;
+    }
+    .looks {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 1.2rem;
+    }
+    .look.new {
+      grid-column: auto;
       width: 100%;
-      max-width: 40rem;
-      aspect-ratio: auto;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 2.6rem 0.8rem;
-    }
-    .variant {
-      position: static;
-      opacity: 1;
-    }
-    .name {
-      position: static;
-      transform: none;
-      display: block;
-      margin-top: 0.6rem;
-      text-align: center;
-    }
-    @media (min-width: 760px) {
-      .stack {
-        grid-template-columns: repeat(4, 1fr);
-      }
+      margin: 0;
     }
   }
 </style>

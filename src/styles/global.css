@@ -1,27 +1,27 @@
 /* ================================================================
    AYU3 公式サイト — design tokens & base
-   すべてアプリの「記憶の暗室」トークンに従う（docs/DESIGN.md）
+   2026-10-05: A 案「紙のスクラップ帳」（docs/REDESIGN_PLAN.md）。
+   App Store スクリーンショット B 案「スクラップ」と同じ文法: 紙の地・白フチの写真カード・テープ・手書き。
+   色はアプリの 4 トークン（墨・紙・琥珀・録画の赤）+ 小見出しの茶。赤は録画ボタンだけ。
    ================================================================ */
 
 :root {
-  /* 色 — アプリの4トークン以外を増やさない */
-  --ink: #0b0a09;
-  --ink-2: #161311; /* 墨の浮き（カード地。アプリの diarySurface に相当） */
-  --paper: #e8e2d6;
-  --amber: #d9a05b;
-  --red: #c9463d;
-  --paper-85: rgba(232, 226, 214, 0.85);
-  --paper-70: rgba(232, 226, 214, 0.7);
-  --paper-60: rgba(232, 226, 214, 0.6); /* 小さめ本文の下限（コントラスト4.5:1を確保） */
-  --paper-45: rgba(232, 226, 214, 0.45); /* 装飾・aria-hidden要素専用 */
-  --paper-25: rgba(232, 226, 214, 0.25);
-  --paper-08: rgba(232, 226, 214, 0.08);
+  /* 色 */
+  --paper: #f3ecde; /* 地 */
+  --sheet: #ffffff; /* 写真のフチ・白い紙 */
+  --ink: #0b0a09; /* 文字 */
+  --ink-72: rgba(11, 10, 9, 0.72); /* 本文（地に対して 7:1 以上） */
+  --ink-55: rgba(11, 10, 9, 0.6); /* 小さな注記の下限（4.5:1 以上） */
+  --ink-14: rgba(11, 10, 9, 0.14); /* 罫線・空の点 */
+  --brown: #7a5a2e; /* 小見出し・手書きのメモ（地に対して 5.6:1） */
+  --amber: #d9a05b; /* 飾りだけ（テープ・きらめき）。文字には使わない */
+  --amber-ink: #8a5613; /* 白い紙の上で強調する文字（Plus の列。4.5:1 以上） */
+  --red: #c9463d; /* 録画ボタンだけ */
 
-  /* 書体 — 見出しは明朝（日記・映画字幕の系譜）、本文はシステムゴシック */
-  --mincho: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho',
-    'Noto Serif JP', serif;
-  --gothic: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN',
-    'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  /* 書体 — 見出しとメモは手書き（ストアと同じ Yomogi。自己ホストのサブセット）、本文はシステムゴシック */
+  --hand: 'Yomogi', 'Hiragino Maru Gothic ProN', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+  --gothic: -apple-system, BlinkMacSystemFont, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans',
+    'Yu Gothic', 'Noto Sans JP', sans-serif;
 
   /* 時間 — すべて3秒の約数・倍数（アプリと同じ規律） */
   --d-quick: 0.3s;
@@ -30,13 +30,11 @@
   --d-breath: 3s;
   --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
 
-  /* 形 — アプリのサムネイル角丸に合わせる */
-  --radius: 14px;
-
-  --content-w: 34rem; /* 本文ブロックの最大幅 */
+  --shadow: 0 16px 40px rgba(11, 10, 9, 0.2);
+  --col: 26rem; /* 1 段のときの幅 */
 }
 
-/* 'Shippori Mincho' の @font-face は Base.astro でインライン定義する
+/* 'Yomogi' の @font-face は Base.astro でインライン定義する
    （フォントは public/fonts に置くため、base パスを考慮したURLが必要） */
 
 *,
@@ -48,19 +46,28 @@
 }
 
 html {
-  background: var(--ink);
-  color-scheme: dark;
+  background: var(--paper);
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   font-family: var(--gothic);
-  color: var(--paper);
-  background: var(--ink);
+  color: var(--ink);
+  /* 紙の目（ストア B 案の Paper と同じ点描） */
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(11, 10, 9, 0.022) 1px, transparent 1px),
+    radial-gradient(rgba(11, 10, 9, 0.015) 1px, transparent 1px);
+  background-size:
+    26px 26px,
+    41px 41px;
+  background-position:
+    0 0,
+    13px 17px;
   line-height: 1.9;
   font-size: 1rem;
   overflow-x: hidden;
-  font-feature-settings: 'palt';
   -webkit-font-smoothing: antialiased;
 }
 
@@ -77,63 +84,301 @@ a {
 
 /* ---- 共通の型 ---- */
 
-.mincho {
-  font-family: var(--mincho);
-  font-weight: 400;
+.scene {
+  position: relative;
+  padding: clamp(3.6rem, 10vh, 6.5rem) 1.5rem;
+}
+
+.wrap {
+  max-width: var(--col);
+  margin: 0 auto;
+  position: relative;
 }
 
 .kicker {
-  font-size: 0.78rem;
-  letter-spacing: 0.22em;
-  color: var(--amber);
-  margin-bottom: 1.4rem;
+  font-family: var(--hand);
+  color: var(--brown);
+  font-size: 1.02rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  margin-bottom: 0.5rem;
 }
 
 .headline {
-  font-family: var(--mincho);
+  font-family: var(--hand);
   font-weight: 400;
-  font-size: clamp(1.7rem, 5.4vw, 2.75rem);
-  line-height: 1.6;
-  letter-spacing: 0.05em;
-  text-wrap: balance;
+  /* 上限は 1 段の幅（26rem）にいちばん長い文節が収まる大きさ */
+  font-size: min(8.3vw, 2.7rem);
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: var(--ink);
+}
+h1.headline {
+  font-size: min(10.4vw, 4.2rem);
+}
+/* 文節の途中では折らない */
+.headline .ph {
+  display: inline-block;
+}
+html[lang='en'] .headline {
+  letter-spacing: 0;
+  line-height: 1.2;
+  font-size: min(7.4vw, 2.4rem);
+}
+html[lang='en'] h1.headline {
+  font-size: min(10.4vw, 4.2rem);
 }
 
-/* 欧文はJAほど字間・行間を広げない */
-html[lang='en'] .headline {
-  letter-spacing: 0.015em;
-  line-height: 1.4;
+.sub {
+  font-family: var(--hand);
+  color: var(--brown);
+  text-align: center;
+  font-size: 1.12rem;
+  line-height: 1.6;
+  margin-top: 0.7rem;
 }
-html[lang='en'] .kicker {
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  font-size: 0.72rem;
+
+.note {
+  color: var(--ink-72);
+  font-size: 0.93rem;
+  line-height: 2.05;
+  text-align: center;
+  margin-top: 2.2rem;
+  text-wrap: balance;
 }
-html[lang='en'] body,
 html[lang='en'] .note {
-  line-height: 1.75;
+  line-height: 1.8;
+}
+
+/* 手書きのひとこと（絵のそばに置く） */
+.handnote {
+  font-family: var(--hand);
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  position: absolute;
+  left: var(--x, 0);
+  top: var(--y, 0);
+  transform: rotate(var(--r, 0deg));
+}
+/* 右寄せのメモ（--x の代わりに右端からの距離で置く。狭い幅でも画面の外へ出ない） */
+.handnote.end {
+  left: auto;
+  right: var(--x, 0);
 }
 
 .num {
   font-variant-numeric: tabular-nums;
 }
 
-.note {
-  font-size: 0.92rem;
-  color: var(--paper-70);
-  line-height: 2.2;
-  max-width: var(--content-w);
+/* ---- 舞台: 写真カードを % で置く入れ物。高さは幅に比例させる（aspect-ratio） ---- */
+.stage {
+  position: relative;
 }
 
-.scene {
-  padding: clamp(7rem, 20vh, 12rem) clamp(1.5rem, 6vw, 3rem);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* ---- 写真カード（白フチ・角丸・影・傾き・署名）。Card.astro ---- */
+.card {
+  position: absolute;
+  left: var(--x, 0);
+  top: var(--y, 0);
+  width: var(--w, 50%);
+  transform: rotate(var(--r, 0deg));
+  container-type: inline-size;
+}
+.card.flow {
+  position: relative;
+  left: auto;
+  top: auto;
+}
+.card .mat {
+  background: var(--sheet);
+  padding: 7px;
+  padding: 3.6cqi;
+  border-radius: 14px;
+  border-radius: 7cqi;
+  box-shadow: var(--shadow);
+}
+.card .photo {
+  position: relative;
+  aspect-ratio: var(--ar, 2 / 3);
+  overflow: hidden;
+  border-radius: 9px;
+  border-radius: 4.6cqi;
+  background: #ddd6c8;
+}
+.card .photo img,
+.card .photo video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pos, center);
+}
+/* アプリが映像に焼き込む日付の署名 */
+.card .sig {
+  position: absolute;
+  left: 6%;
+  bottom: 5%;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.72rem;
+  font-size: clamp(0.56rem, 6cqi, 1.05rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cap {
+  font-family: var(--hand);
   text-align: center;
+  color: var(--ink);
+  font-size: 1.08rem;
+  line-height: 1.4;
+  margin-top: 0.45rem;
+  white-space: nowrap;
+}
+
+/* ---- テープ（Tape.astro）---- */
+.tape {
+  position: absolute;
+  left: var(--x, 0);
+  top: var(--y, 0);
+  width: var(--w, 5.4rem);
+  height: 1.55rem;
+  background: rgba(217, 160, 91, 0.55);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  transform: rotate(var(--r, -5deg));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--hand);
+  font-size: 0.82rem;
+  line-height: 1;
+  color: var(--ink);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  z-index: 5;
+}
+
+/* ---- 手描きの印（Doodle.astro）---- */
+.doodle {
+  position: absolute;
+  left: var(--x, 0);
+  top: var(--y, 0);
+  width: var(--s, 2rem);
+  height: auto;
+  transform: rotate(var(--r, 0deg));
+  color: var(--ink);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  overflow: visible;
+  z-index: 4;
+  pointer-events: none;
+}
+.doodle.amber {
+  color: var(--amber);
+}
+
+/* ---- 5 つの点（今日の器）---- */
+.dots {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+}
+.dots .dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  border: 2px solid rgba(11, 10, 9, 0.3);
+  display: block;
+  transition:
+    background var(--d-quick) var(--ease),
+    border-color var(--d-quick) var(--ease);
+}
+.dots .dot.on {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+/* ---- App Store への誘導 ---- */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.2rem;
+  padding: 0.6rem 1.9rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+  font-size: 0.98rem;
+  letter-spacing: 0.08em;
+  box-shadow: 0 10px 26px rgba(11, 10, 9, 0.22);
+  cursor: pointer;
+  transition: box-shadow var(--d-quick) var(--ease);
+}
+.cta:hover {
+  box-shadow: 0 14px 32px rgba(11, 10, 9, 0.32);
+}
+html[lang='en'] .cta {
+  letter-spacing: 0.03em;
+}
+.fine {
+  font-size: 0.78rem;
+  color: var(--ink-55);
+  text-align: center;
+  margin-top: 0.9rem;
+  line-height: 1.7;
+}
+
+/* ---- 広い画面: 文と絵の 2 段 ---- */
+@media (min-width: 900px) {
+  .wrap {
+    max-width: 62rem;
+  }
+  .headline {
+    font-size: 2.7rem;
+  }
+  html[lang='en'] .headline {
+    font-size: 2.5rem;
+  }
+  h1.headline,
+  html[lang='en'] h1.headline {
+    font-size: 4.4rem;
+  }
+  .split .wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .split.flip .wrap > .text {
+    order: 2;
+  }
+  .split .text .kicker,
+  .split .text .headline,
+  .split .text .sub,
+  .split .text .note {
+    text-align: left;
+  }
+  .split .visual {
+    max-width: var(--col);
+    width: 100%;
+    margin: 0 auto;
+  }
 }
 
 /* ---- 出現アニメーション ----
-   JSが .on を付ける。JSなし・reduced motionでは常に表示 */
+   JSが .on を付ける。JSなし・reduced motionでは常に表示。
+   決まり（docs/REDESIGN_PLAN.md §7）: data-reveal は**傾かない入れ物**に付ける。
+   写真カードは自分の rotate(var(--r)) を持ち、入れ物の .on を受けて「置かれる」。 */
 html.js [data-reveal] {
   opacity: 0;
   transform: translateY(14px);
@@ -145,11 +390,46 @@ html.js [data-reveal].on {
   opacity: 1;
   transform: none;
 }
+html.js [data-reveal] .card:not(.moment) {
+  transform: rotate(0deg) translateY(10px);
+  transition: transform var(--d-slow) var(--ease) 0.15s;
+}
+html.js [data-reveal].on .card:not(.moment) {
+  transform: rotate(var(--r, 0deg));
+}
+/* スクロール進行で 1 つずつ置かれるもの（main.ts の dots / days が .on を付ける）。
+   **その場面の中だけ**に効かせる（.rec は別の場面の部品名と衝突しやすい。2026-10-05 レビューで、
+   場面 2 の録画中の赤い点がここに巻き込まれて消えていた） */
+html.js [data-progress='dots'] .moment,
+html.js [data-progress='days'] .rec {
+  opacity: 0;
+  transition:
+    opacity var(--d-quick) var(--ease),
+    transform var(--d-slow) var(--ease);
+}
+html.js [data-progress='dots'] .moment {
+  transform: rotate(0deg) translateY(12px);
+}
+html.js [data-progress='days'] .rec {
+  transform: translateY(10px);
+}
+html.js [data-progress='dots'] .moment.on {
+  opacity: 1;
+  transform: rotate(var(--r, 0deg));
+}
+html.js [data-progress='days'] .rec.on {
+  opacity: 1;
+  transform: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html.js [data-reveal] {
     opacity: 1;
     transform: none;
+    transition: none;
+  }
+  html.js [data-reveal] .card:not(.moment) {
+    transform: rotate(var(--r, 0deg));
     transition: none;
   }
   *,
@@ -158,14 +438,15 @@ html.js [data-reveal].on {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }
 
 /* ---- フォーカス ---- */
 :focus-visible {
-  outline: 2px solid var(--amber);
+  outline: 2px solid var(--ink);
   outline-offset: 4px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 .skip-link {
@@ -173,7 +454,7 @@ html.js [data-reveal].on {
   left: 1rem;
   top: -4rem;
   z-index: 100;
-  background: var(--ink-2);
+  background: var(--ink);
   color: var(--paper);
   padding: 0.6rem 1.2rem;
   border-radius: 8px;

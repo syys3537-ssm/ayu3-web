@@ -40,7 +40,7 @@ const jsonLd = {
     <link rel="alternate" hreflang="ja" href={urlJa} />
     <link rel="alternate" hreflang="en" href={urlEn} />
     <link rel="alternate" hreflang="x-default" href={urlJa} />
-    <meta name="theme-color" content="#0B0A09" />
+    <meta name="theme-color" content="#F3ECDE" />
 
     <link rel="icon" href={withBase('favicon.png')} type="image/png" />
     <link rel="apple-touch-icon" href={withBase('apple-touch-icon.png')} />
@@ -60,16 +60,10 @@ const jsonLd = {
     <meta name="twitter:description" content={t.meta.description} />
     <meta name="twitter:image" content={ogImage} />
 
-    <link
-      rel="preload"
-      href={withBase('fonts/shippori-mincho-subset.woff2')}
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
+    <link rel="preload" href={withBase('fonts/yomogi-subset.woff2')} as="font" type="font/woff2" crossorigin />
     <link rel="sitemap" href={withBase('sitemap.xml')} />
     <style
-      set:html={`@font-face{font-family:'Shippori Mincho';src:url('${withBase('fonts/shippori-mincho-subset.woff2')}') format('woff2');font-weight:400;font-style:normal;font-display:swap}`}
+      set:html={`@font-face{font-family:'Yomogi';src:url('${withBase('fonts/yomogi-subset.woff2')}') format('woff2');font-weight:400;font-style:normal;font-display:swap}`}
     />
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     <script>

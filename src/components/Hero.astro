@@ -1,158 +1,135 @@
 ---
 /**
- * Scene 1 — 暗転から、録画が点く。
- * アプリの起動アニメーション（SplashView）をそのまま踏襲する:
- * 墨 → 赤い点が灯る → 「3」のグリフとワードマーク → ひと呼吸。
- * 点はその後もアプリの録画ボタンと同じ3秒周期で呼吸を続ける。
+ * 場面 1 — きょうも、3秒。
+ * App Store スクリーンショット B 案の 1 枚目と同じ絵: 3 枚の記録・録画ボタン「これだけ」・5 つの点。
+ * ここは出現を待たせない（最初に見える絵。LCP）。録画ボタンだけがアプリと同じ 3 秒周期で呼吸する。
  */
-import { withBase } from '../lib/site';
+import { APP_STORE_URL, withBase } from '../lib/site';
 import { COPY, type Lang } from '../lib/copy';
+import { HERO_CARDS } from '../lib/moments';
+import Card from './Card.astro';
+import Tape from './Tape.astro';
+import Doodle from './Doodle.astro';
+import Headline from './Headline.astro';
 
 interface Props {
   lang?: Lang;
 }
 const { lang = 'ja' } = Astro.props;
 const t = COPY[lang];
+const [left, right, main] = HERO_CARDS;
 ---
 
-<header class="hero" aria-label={t.hero.ariaLabel}>
-  <a class="lang" href={withBase(t.langSwitch.href)} hreflang={t.langSwitch.hrefLang} rel="alternate">
-    {t.langSwitch.label}
-  </a>
-  <div class="brand" aria-hidden="true">
-    <img
-      class="glyph"
-      src={withBase('media/brand-glyph.png')}
-      alt=""
-      width="640"
-      height="640"
-      fetchpriority="high"
-    />
-    <img
-      class="dot"
-      src={withBase('media/brand-dot.png')}
-      alt=""
-      width="512"
-      height="512"
-      fetchpriority="high"
-    />
+<header class="hero scene" aria-label={t.hero.ariaLabel}>
+  <div class="top">
+    <span class="wordmark" aria-hidden="true"><i></i>AYU3</span>
+    <a class="lang" href={withBase(t.langSwitch.href)} hreflang={t.langSwitch.hrefLang} rel="alternate">
+      {t.langSwitch.label}
+    </a>
   </div>
-  <h1 class="tagline mincho">{t.hero.tagline}</h1>
-  <p class="sub">{t.hero.sub}</p>
-  <div class="cue" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <div class="head">
+      <Headline phrases={t.hero.headline} lang={lang} level={1} />
+      <p class="sub">{t.hero.sub}</p>
+    </div>
+
+    <div class="visual">
+      <div class="stage" role="img" aria-label={t.hero.cardsAria}>
+        <Doodle kind="sparkle" style="--x:1%;--y:-5%;--s:2.2rem" />
+        <Doodle kind="sparkle" amber style="--x:90%;--y:-2%;--s:1.5rem" />
+        <Card id={left.id} w={left.w} sig={left.sig} eager style={`--w:45%;--x:0%;--y:3%;--r:-11deg;--pos:${left.pos}`} />
+        <Card id={right.id} w={right.w} sig={right.sig} eager style="--w:45%;--x:55%;--y:7%;--r:10deg" />
+        <Card id={main.id} w={main.w} also={480} sizes="(min-width: 900px) 14rem, 54vw" sig={main.sig} eager style={`--w:54%;--x:23%;--y:21%;--r:-2deg;--pos:${main.pos}`} />
+        <Tape style="--x:37%;--y:18%;--w:6.2rem;--r:-6deg" />
+      </div>
+    </div>
+
+    <div class="foot">
+      <div class="press">
+        <span class="recdot" role="img" aria-label={t.hero.recAria}></span>
+        <svg class="arrow" viewBox="0 0 120 60" aria-hidden="true" focusable="false">
+          <path d="M6 50 C30 10 70 6 110 22"></path>
+          <path d="M92 8 L112 22 L90 34"></path>
+        </svg>
+        <span class="only">{t.hero.only}</span>
+      </div>
+      <div class="limit">
+        <div class="dots" role="img" aria-label={t.hero.dotsAria}>
+          <span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span><span
+            class="dot"></span>
+        </div>
+        <span>{t.hero.limit}</span>
+      </div>
+      <div class="cta-row">
+        <a class="cta" href={APP_STORE_URL}>{t.hero.cta}</a>
+        <p class="fine">{t.hero.fine}</p>
+      </div>
+    </div>
+  </div>
 </header>
 
 <style>
   .hero {
-    min-height: 100svh;
+    padding-top: 0;
+  }
+  .top {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: 0.5rem 0 1.2rem;
+  }
+  .wordmark {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.95rem;
+    letter-spacing: 0.3em;
+    font-weight: 600;
+  }
+  .wordmark i {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--red);
+    display: block;
+  }
+  /* 言語切り替え — 右上に静かに置く。タップ領域は 44px 以上 */
+  .lang {
+    font-size: 0.78rem;
+    letter-spacing: 0.18em;
+    text-decoration: none;
+    color: var(--brown);
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    text-align: center;
-    padding: 2rem 1.5rem 4rem;
-    position: relative;
   }
-
-  /* 言語切り替え — 右上に静かに置く */
-  .lang {
-    position: absolute;
-    top: 1.4rem;
-    right: 1.6rem;
-    font-size: 0.78rem;
-    letter-spacing: 0.14em;
-    color: var(--paper-60);
-    text-decoration: none;
-    padding: 0.4rem 0.6rem;
+  .stage {
+    aspect-ratio: 342 / 408;
+    margin-top: 2rem;
   }
-  .lang:hover {
-    color: var(--paper);
+  .press {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    margin-top: 0.4rem;
   }
-
-  .brand {
-    position: relative;
-    width: min(58vw, 250px);
-    aspect-ratio: 1;
-  }
-  .brand img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  /* 起動シーケンス（アプリ SplashView の時間割を踏襲） */
-  .glyph {
-    /* 0ではなく0.02 — opacity:0からのフェードはChromeのFCP/LCPに記録されない */
-    opacity: 0.02;
-    transform: translateY(14px);
-    animation: rise 0.5s ease-out 0.6s forwards;
-  }
-  .dot {
-    opacity: 0.02;
-    transform: scale(0.3);
-    /* 点の重心（アート内 58.94% / 53.94%）を中心に灯る・呼吸する */
-    transform-origin: 58.94% 53.94%;
-    animation:
-      ignite 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.15s forwards,
-      breath var(--d-breath) ease-in-out 1.6s infinite;
-  }
-
-  .tagline {
-    margin-top: 2.2rem;
-    font-size: clamp(1.35rem, 4.6vw, 1.9rem);
-    letter-spacing: 0.14em;
-    text-wrap: balance;
-    opacity: 0;
-    animation: fade var(--d-long) var(--ease) 1.4s forwards;
-  }
-  /* 欧文はJAほど字間を空けない */
-  :global(html[lang='en']) .tagline {
-    letter-spacing: 0.04em;
-  }
-  .sub {
-    margin-top: 0.9rem;
-    font-size: 0.85rem;
-    letter-spacing: 0.14em;
-    color: var(--paper-70);
-    opacity: 0;
-    animation: fade var(--d-long) var(--ease) 1.9s forwards;
-  }
-  :global(html[lang='en']) .sub {
-    letter-spacing: 0.08em;
-  }
-
-  /* 下への合図 — 細い糸が静かに伸縮する */
-  .cue {
-    position: absolute;
-    bottom: 2.4rem;
-    left: 50%;
-    width: 1px;
-    height: 2.4rem;
-    background: linear-gradient(var(--paper-45), transparent);
-    transform-origin: top;
-    opacity: 0;
-    animation:
-      fade var(--d-long) var(--ease) 2.6s forwards,
-      thread var(--d-breath) ease-in-out 2.6s infinite;
-  }
-
-  @keyframes ignite {
-    to {
-      opacity: 1;
-      transform: scale(1);
-    }
-  }
-  @keyframes rise {
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  @keyframes fade {
-    to {
-      opacity: 1;
-    }
+  /* 録画ボタン — 製品の象徴。赤はここだけ */
+  .recdot {
+    width: 4.4rem;
+    height: 4.4rem;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow:
+      0 0 0 5px var(--paper),
+      0 0 0 7px var(--ink);
+    animation: breath var(--d-breath) ease-in-out infinite;
+    flex: none;
   }
   @keyframes breath {
     0%,
@@ -163,25 +140,73 @@ const t = COPY[lang];
       transform: scale(1.055);
     }
   }
-  @keyframes thread {
-    0%,
-    100% {
-      transform: scaleY(0.6);
-    }
-    50% {
-      transform: scaleY(1);
-    }
+  .arrow {
+    width: 3.1rem;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(180deg);
+    flex: none;
+  }
+  .only {
+    font-family: var(--hand);
+    font-size: 1.2rem;
+    transform: rotate(-6deg);
+    white-space: nowrap;
+  }
+  .limit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    margin-top: 1.5rem;
+    font-family: var(--hand);
+    color: var(--brown);
+    font-size: 0.98rem;
+  }
+  .cta-row {
+    text-align: center;
+    margin-top: 2rem;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .glyph,
-    .dot,
-    .tagline,
-    .sub,
-    .cue {
-      animation: none;
-      opacity: 1;
-      transform: none;
+  @media (min-width: 900px) {
+    .hero .wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas: 'head visual' 'foot visual';
+      column-gap: 4rem;
+      align-items: center;
+    }
+    .head {
+      grid-area: head;
+      align-self: end;
+    }
+    .foot {
+      grid-area: foot;
+      align-self: start;
+    }
+    .visual {
+      grid-area: visual;
+      max-width: var(--col);
+      width: 100%;
+      margin: 0 auto;
+    }
+    .hero :global(.headline),
+    .hero .sub,
+    .hero .fine {
+      text-align: left;
+    }
+    .press {
+      justify-content: flex-start;
+      margin-top: 2rem;
+    }
+    .limit {
+      align-items: flex-start;
+    }
+    .cta-row {
+      text-align: left;
     }
   }
 </style>

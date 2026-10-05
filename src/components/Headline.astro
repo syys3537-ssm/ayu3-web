@@ -1,0 +1,20 @@
+---
+/**
+ * 手書きの見出し。文節（Phrases）の途中では折り返さない。
+ * ja は詰めて、en は空白でつなぐ。
+ */
+import type { Lang, Phrases } from '../lib/copy';
+
+interface Props {
+  phrases: Phrases;
+  lang: Lang;
+  level?: 1 | 2;
+  id?: string;
+}
+const { phrases, lang, level = 2, id } = Astro.props;
+const Tag = level === 1 ? 'h1' : 'h2';
+---
+
+<Tag class="headline" id={id}>
+  {phrases.map((p, i) => <><span class="ph">{p}</span>{lang === 'en' && i < phrases.length - 1 ? ' ' : ''}</>)}
+</Tag>

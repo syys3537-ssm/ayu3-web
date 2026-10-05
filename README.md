@@ -1,8 +1,9 @@
 # AYU3 公式Webサイト
 
 iOSアプリ「AYU3」（3秒動画日記）の公式サイト。
-アプリの「記憶の暗室」デザイン言語をそのままWebに翻訳した、
-スクロールで「3秒 → 5つの瞬間 → 1日 → 1か月 → 思い出」と時間が積み重なる1ページ構成。
+App Store のスクリーンショット（B 案「スクラップ」）と同じ「紙のスクラップ帳」の文法（紙の地・白フチの写真カード・テープ・手書き）で、
+スクロールで「3秒 → 5つの瞬間 → 1週間 → 1本の映画 → 思い出」と時間が積み重なる1ページ構成
+（2026-10-05 に墨の地の「記憶の暗室」から作り替え。経緯は docs/DESIGN.md 追記と docs/REDESIGN_PLAN.md）。
 
 日本語（`/`）と英語（`/en/`）の2言語。コピーは `src/lib/copy.ts` に集約してあり、
 英語は新規に書かず**出荷済みの英語**（アプリ内ローカリゼーション・App Store説明文・
@@ -53,17 +54,21 @@ npm run preview   # ビルド結果の確認
 
 | サイト内の用途 | 元素材（../03sec） |
 |---|---|
-| Hero / 終幕のブランド | `App/Assets.xcassets` の BrandGlyph / BrandDot / AppIcon |
-| 5つの瞬間・フィルム帯 | `photo/Women_1,3,5.PNG` `photo/Man_1,3.PNG` |
-| 3秒クリップ（mp4） | `photo/Women_5.PNG` から生成（アプリのシードクリップと同じ「ごくゆっくり寄る」3秒） |
-| 仕上がり4種 | `store_screenshots/public/effects-strip-woman.png`（アプリ実エンジンの出力）を分割 |
+| 写真カード（ヒーロー・5つの瞬間・1週間・映画・見返すと） | `store_screenshots/public/patterns/`（ストアスクショ B 案と同じ素材。`w*` `m*` `gen/*` `kids/*`） |
+| 3秒クリップ（mp4） | `patterns/w5.jpg` から生成（アプリのシードクリップと同じ「ごくゆっくり寄る」3秒） |
+| 仕上がり5種 | `patterns/looks/`（**アプリ実エンジンの出力**。`NewEffectPreviewHarness` で描いたもの）+ `w1.jpg` |
+| いつかの記憶 | `photo/Women_5.PNG` と `store_screenshots/public/screenshots-woman/reel-ink.png` |
+| アイコン | `store_screenshots/public/app-icon.png` |
 | コピー・価格 | `docs/APPSTORE.md` / `docs/PLUS_PLAN.md` / アプリ内文言 |
 
 再生成:
 
 ```bash
-scripts/prepare-assets.sh            # 画像・動画・アイコン（要 ffmpeg / macOS sips）
-scripts/subset-font.sh <ShipporiMincho-Regular.ttf>  # 見出しフォントのサブセット（文言変更時）
+npm run assets        # 画像・動画・アイコン（要 ffmpeg / exiftool / macOS sips）。メタデータを落として検査まで行う
+npm run build && npm run fonts   # 手書き書体 Yomogi のサブセット（文言変更時。ビルドした HTML から字を拾う）
+npm run fonts:check   # いまの文言の字がサブセットに全部あるか
+scripts/make-ogp.sh   # OGP 画像（public/ogp.png）
+# 公開前の機械チェックと撮影（docs/screenshots/）: scripts/verify-site.cjs の冒頭を参照
 ```
 
 ### あると更に良い素材（任意）
@@ -85,6 +90,5 @@ scripts/subset-font.sh <ShipporiMincho-Regular.ttf>  # 見出しフォントの�
 - `prefers-reduced-motion` で全演出停止・全内容表示（動画は自動再生せずposter表示）
 - JS無効でも全シーンが完成状態で読める
 - 通信節約モード（Save-Data）では動画を自動再生しない
-- Lighthouse（ローカル計測）: Performance 0.99 / Best Practices 1.0 /
-  Accessibility はコントラスト修正済み。ページ総重量は約1.8MB
-  （うちJPEGフォールバックはAVIF非対応ブラウザのみが取得）
+- Lighthouse（モバイル・ローカル計測 2026-10-05・ja / en とも）: Performance 0.99 / Accessibility 1.0 / Best Practices 1.0・CLS 0
+  （JPEGフォールバックはAVIF非対応ブラウザのみが取得。公開する写真はメタデータを落としてある）

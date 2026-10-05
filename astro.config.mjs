@@ -11,4 +11,6 @@ export default defineConfig({
   base,
   trailingSlash: 'ignore',
   compressHTML: true,
+  // CSS は 1 ページ分で十数 KB。HTML に埋めて、描画を止めるリクエストを無くす
+  build: { inlineStylesheets: 'always' },
 });

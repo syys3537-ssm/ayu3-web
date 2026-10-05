@@ -1,10 +1,12 @@
 ---
 /**
- * Scene 8 — 終幕。静かに終える。
+ * 場面 10 — 記録は、あなたのもの。そして静かに終える。
  * アイコン・タグライン・App Store。プライバシーへの一行はアプリの実仕様。
  */
 import { APP_STORE_URL, PRIVACY_URL, withBase } from '../lib/site';
 import { COPY, type Lang } from '../lib/copy';
+import Doodle from './Doodle.astro';
+import Headline from './Headline.astro';
 
 interface Props {
   lang?: Lang;
@@ -15,121 +17,125 @@ const sw = COPY[lang].langSwitch;
 ---
 
 <section class="scene end" aria-labelledby="h-end">
-  <img
-    class="icon"
-    src={withBase('media/app-icon-232.png')}
-    alt={t.iconAlt}
-    width="116"
-    height="116"
-    loading="lazy"
-    decoding="async"
-    data-reveal
-  />
-  <p class="memory mincho" data-reveal>{t.memory}</p>
-  <h2 class="headline" id="h-end" data-reveal>{t.headline}</h2>
+  <div class="wrap">
+    <div data-reveal>
+      <Headline phrases={t.headline} lang={lang} id="h-end" />
+    </div>
+    <div class="pills" data-reveal>
+      <ul>
+        <li class="pill" style="--r:-5deg">{t.pills[0]}</li>
+        <li class="pill" style="--r:-3deg;margin-left:1.2rem">{t.pills[1]}</li>
+        <li class="pill w" style="--r:-6deg;margin-left:0.4rem">{t.pills[2]}</li>
+      </ul>
+      <Doodle kind="lock" style="--x:72%;--y:4%;--s:4.4rem" />
+    </div>
 
-  <a class="cta" href={APP_STORE_URL} data-reveal>{t.cta}</a>
-  <p class="fine" data-reveal>{t.fine}</p>
+    <div class="close" data-reveal>
+      <img
+        class="icon"
+        src={withBase('media/app-icon-232.png')}
+        alt={t.iconAlt}
+        width="116"
+        height="116"
+        loading="lazy"
+        decoding="async"
+      />
+      <p class="someday">{t.memory}</p>
+      <p class="tagline">{t.tagline}</p>
+      <a class="cta" href={APP_STORE_URL}>{t.cta}</a>
+      <p class="fine">{t.fine}</p>
+    </div>
+  </div>
 
   <footer class="foot">
     <p class="privacy">{t.privacy}</p>
     <nav aria-label={t.navAria}>
       <a href={PRIVACY_URL}>{t.privacyLink}</a>
-      <span aria-hidden="true">/</span>
       <a href={PRIVACY_URL}>{t.supportLink}</a>
-      <span aria-hidden="true">/</span>
       <a href={withBase(sw.href)} hreflang={sw.hrefLang} rel="alternate">{sw.label}</a>
     </nav>
-    <p class="copy num">© 2026 Susumu Yamane</p>
+    <p class="copy">© 2026 Susumu Yamane</p>
   </footer>
 </section>
 
 <style>
   .end {
     padding-bottom: 3rem;
-    min-height: 92svh;
-    justify-content: center;
   }
-  .icon {
-    /* 墨地に墨のアイコンなので、縁でタイルの存在をほのめかす */
-    border-radius: 26px;
-    border: 1px solid var(--paper-08);
-    margin-bottom: 2.6rem;
+  .pills {
+    position: relative;
+    margin: 2.4rem 0 0 1rem;
   }
-  .memory {
-    font-size: 0.95rem;
-    letter-spacing: 0.14em;
-    color: var(--paper-70);
-    margin-bottom: 1.3rem;
-  }
-  :global(html[lang='en']) .memory {
-    letter-spacing: 0.06em;
-  }
-  .headline {
-    font-size: clamp(1.6rem, 5vw, 2.4rem);
-  }
-
-  .cta {
-    margin-top: 3.2rem;
-    display: inline-block;
-    padding: 0.95rem 2.6rem;
-    border: 1px solid var(--paper-45);
-    border-radius: 999px;
-    text-decoration: none;
-    font-size: 0.95rem;
-    letter-spacing: 0.12em;
-    transition:
-      background var(--d-quick) var(--ease),
-      color var(--d-quick) var(--ease),
-      border-color var(--d-quick) var(--ease);
-  }
-  :global(html[lang='en']) .cta {
-    letter-spacing: 0.06em;
-  }
-  .cta:hover {
-    background: var(--paper);
-    color: var(--ink);
-    border-color: var(--paper);
-  }
-  .fine {
-    margin-top: 1.1rem;
-    font-size: 0.78rem;
-    color: var(--paper-60);
-    letter-spacing: 0.06em;
-  }
-
-  .foot {
-    margin-top: 7rem;
+  .pills ul {
+    list-style: none;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.8rem;
   }
-  .privacy {
-    font-size: 0.78rem;
-    color: var(--paper-60);
-    letter-spacing: 0.08em;
+  .pill {
+    font-family: var(--hand);
+    padding: 0.42rem 1.15rem;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 1.02rem;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    box-shadow: 0 8px 22px rgba(11, 10, 9, 0.18);
+    transform: rotate(var(--r, -4deg));
+  }
+  .pill.w {
+    background: var(--sheet);
+    color: var(--ink);
+  }
+  .close {
+    text-align: center;
+    margin-top: 3.4rem;
+  }
+  .icon {
+    width: 5.2rem;
+    height: 5.2rem;
+    border-radius: 22%;
+    margin: 0 auto 1.4rem;
+    box-shadow: var(--shadow);
+  }
+  .someday {
+    font-family: var(--hand);
+    color: var(--brown);
+    font-size: 1.05rem;
+    line-height: 1.6;
+  }
+  .tagline {
+    font-family: var(--hand);
+    font-size: min(7.4vw, 2.3rem);
+    line-height: 1.4;
+    margin: 0.5rem 0 1.8rem;
+  }
+  .foot {
+    max-width: 24rem;
+    margin: 4rem auto 0;
+    text-align: center;
+    font-size: 0.8rem;
+    line-height: 1.8;
+    color: var(--ink-55);
   }
   .foot nav {
+    margin: 0.6rem 0;
     display: flex;
-    gap: 0.8rem;
-    font-size: 0.8rem;
-    color: var(--paper-60);
+    justify-content: center;
+    gap: 0.4rem;
   }
+  /* タップ領域は 44px 以上 */
   .foot nav a {
-    color: var(--paper-70);
-    text-decoration: none;
-    border-bottom: 1px solid var(--paper-25);
-    padding-bottom: 1px;
+    min-height: 2.75rem;
+    padding: 0 0.6rem;
+    display: inline-flex;
+    align-items: center;
   }
-  .foot nav a:hover {
-    color: var(--paper);
-    border-color: var(--paper-70);
-  }
-  .copy {
-    font-size: 0.72rem;
-    color: var(--paper-60);
-    letter-spacing: 0.08em;
-    margin-top: 0.6rem;
+  @media (min-width: 900px) {
+    .end .wrap {
+      max-width: 30rem;
+    }
   }
 </style>

@@ -1,11 +1,15 @@
 ---
 /**
- * Scene 2 — 3秒だけ。
- * 縦の実クリップが1本。タイムコードが 00:01 → 00:03 と進む。
+ * 場面 2 — 残したい瞬間だけ、3秒。
+ * 写真カードの中で実クリップが 1 本。タイムコードが 00:01 → 00:03 と進む。
  * 動画は保存通信量・自動再生設定・reduced motion を尊重して制御する（main.ts）。
  */
 import { withBase } from '../lib/site';
 import { COPY, type Lang } from '../lib/copy';
+import Card from './Card.astro';
+import Tape from './Tape.astro';
+import Doodle from './Doodle.astro';
+import Headline from './Headline.astro';
 
 interface Props {
   lang?: Lang;
@@ -14,98 +18,78 @@ const { lang = 'ja' } = Astro.props;
 const t = COPY[lang].clip;
 ---
 
-<section class="scene" aria-labelledby="h-clip">
-  <p class="kicker" data-reveal>{t.kicker}</p>
-  <h2 class="headline" id="h-clip" data-reveal>
-    {t.headline[0]}<br class="sp" />{t.headline[1]}
-  </h2>
-
-  <figure class="clip" data-reveal>
-    <video
-      data-clip
-      muted
-      loop
-      playsinline
-      preload="none"
-      poster={withBase('media/clip-yoru-poster.jpg')}
-      width="720"
-      height="1280"
-      aria-label={t.videoAria}
-    >
-      <source src={withBase('media/clip-yoru.mp4')} type="video/mp4" />
-    </video>
-    <figcaption class="tc">
-      <span class="rec" aria-hidden="true"></span>
-      <span class="num" data-timecode>00:03</span>
-    </figcaption>
-    <span class="sig mincho" aria-hidden="true">21:26</span>
-  </figure>
-
-  <p class="note" data-reveal>
-    {t.body[0]}<br />
-    {t.body[1]}
-  </p>
+<section class="scene clip split flip" aria-labelledby="h-clip">
+  <div class="wrap">
+    <div class="text" data-reveal>
+      <p class="kicker">{t.kicker}</p>
+      <Headline phrases={t.headline} lang={lang} id="h-clip" />
+      <p class="note">{t.body.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
+    </div>
+    <div class="visual">
+      <div class="stage" data-reveal>
+        <Card sig="2026/9/6 21:26" style="--w:64%;--x:18%;--y:3%;--r:3deg;--ar:9/16">
+          <video
+            data-clip
+            muted
+            loop
+            playsinline
+            preload="none"
+            poster={withBase('media/clip-yoru-poster.jpg')}
+            width="720"
+            height="1280"
+            aria-label={t.videoAria}
+          >
+            <source src={withBase('media/clip-yoru.mp4')} type="video/mp4" />
+          </video>
+          <span class="tc">
+            <span class="live" aria-hidden="true"></span>
+            <span class="num" data-timecode>00:03</span>
+          </span>
+        </Card>
+        <Tape style="--x:34%;--y:0%;--w:6rem;--r:5deg" />
+        <span class="handnote" style="--x:2%;--y:91%;--r:-4deg">{t.note}</span>
+        <Doodle kind="sparkle" amber style="--x:86%;--y:74%;--s:1.9rem" />
+      </div>
+    </div>
+  </div>
 </section>
 
 <style>
-  .clip {
-    position: relative;
-    width: min(66vw, 264px);
-    margin: 3.4rem 0 3rem;
+  .stage {
+    aspect-ratio: 342 / 430;
+    margin-top: 2.4rem;
   }
-  .clip video {
-    border-radius: var(--radius);
-    background: var(--ink-2);
-  }
-
-  /* 撮影日時の署名 — アプリの「日付は、日記の署名」の作法 */
-  .sig {
-    position: absolute;
-    left: 1rem;
-    bottom: 0.85rem;
-    font-size: 1.05rem;
-    letter-spacing: 0.08em;
-    color: var(--paper-85);
-    font-variant-numeric: tabular-nums;
-  }
-
   .tc {
     position: absolute;
-    top: 0.9rem;
-    right: 0.9rem;
+    right: 7%;
+    top: 4.5%;
     display: flex;
     align-items: center;
-    gap: 0.45rem;
-    font-size: 0.78rem;
-    color: var(--paper-70);
-    font-variant-numeric: tabular-nums;
+    gap: 0.35rem;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
   }
-  .rec {
-    width: 7px;
-    height: 7px;
+  /* 録画中の小さな赤い点（録画の表示なので赤。再生中だけ明滅） */
+  .live {
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: var(--red);
   }
-  /* 再生中だけ点は呼吸する（JSが .playing を付ける） */
-  html.js .clip.playing .rec {
-    animation: pulse 1.5s ease-in-out infinite;
+  :global(.card.playing) .live {
+    animation: blink 1.2s steps(2, jump-none) infinite;
   }
-  @keyframes pulse {
-    0%,
-    100% {
-      opacity: 1;
-    }
+  @keyframes blink {
     50% {
       opacity: 0.35;
     }
   }
-
-  .sp {
-    display: none;
-  }
-  @media (max-width: 480px) {
-    .sp {
-      display: inline;
+  @media (min-width: 900px) {
+    .stage {
+      margin-top: 0;
     }
   }
 </style>

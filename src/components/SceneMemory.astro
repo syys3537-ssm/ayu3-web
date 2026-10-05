@@ -1,115 +1,66 @@
 ---
 /**
- * Scene 5.5 — いつかの記憶（1.3.0）。
- * 同じリールの「そのままの記録」と「いつかの記憶」を並べる。言いたいのは「手描きの絵」ではなく
- * 「今日の記録が遠い日の思い出のように見える」こと（2026-09-09 ユーザー）。右の画はアプリ同梱の
- * Core ML モデルで描いた本物（store_screenshots の reel.png / reel-ink.png から切り出し。
- * 生成は scripts/prepare-assets.sh）。動かさない: 絵は静止画のほうが「描かれた」ことが伝わる。
- * 文言は App Store の説明文（docs/APPSTORE.md Part 2.9）と Paywall に合わせる。
+ * 場面 7 — いつもの記録が、いつかの記憶に。
+ * 同じリールの「そのままの記録」と「いつかの記憶」を 2 枚並べて静止で見せる
+ * （描かれたものは止まっているほうが「描かれた」と伝わる。docs/DESIGN.md 追記 2026-09-08）。
+ * 画像はアプリ同梱の Core ML モデルで描いた本物。顔のない画を使う（同）。
  */
-import { withBase } from '../lib/site';
 import { COPY, type Lang } from '../lib/copy';
+import Card from './Card.astro';
+import Tape from './Tape.astro';
+import Doodle from './Doodle.astro';
+import Headline from './Headline.astro';
 
 interface Props {
   lang?: Lang;
 }
 const { lang = 'ja' } = Astro.props;
 const t = COPY[lang].memory;
-const PAIR = [
-  { id: 'memory-before', label: t.beforeLabel },
-  { id: 'memory-after', label: t.afterLabel, drawn: true },
-];
 ---
 
-<section class="scene memory" aria-labelledby="h-memory">
-  <p class="kicker" data-reveal>{t.kicker}</p>
-  <h2 class="headline" id="h-memory" data-reveal>
-    {t.headline[0]}<br class="sp" />{t.headline[1]}
-  </h2>
-
-  <div class="pair" data-reveal role="group" aria-label={t.pairAria}>
-    {
-      PAIR.map((f) => (
-        <figure class="frame" class:list={{ drawn: f.drawn }}>
-          <picture>
-            <source srcset={withBase(`media/${f.id}.avif`)} type="image/avif" />
-            <img
-              src={withBase(`media/${f.id}.jpg`)}
-              alt=""
-              width="400"
-              height="706"
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
-          <figcaption class="name">
-            {f.drawn && (
-              <svg class="brush" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true">
-                <path
-                  fill="currentColor"
-                  d="M20.7 3.3a1 1 0 0 0-1.4 0L9.6 13l1.4 1.4 9.7-9.7a1 1 0 0 0 0-1.4zM8.2 14.4c-1.9 0-3.2 1.2-3.5 3-.2 1.2-.7 2-1.7 2.6 1.3.6 2.9.8 4.2.3 1.6-.6 2.6-2.1 2.4-3.7l-1.4-2.2z"
-                />
-              </svg>
-            )}
-            {f.label}
-          </figcaption>
-        </figure>
-      ))
-    }
+<section class="scene memory split" aria-labelledby="h-memory">
+  <div class="wrap">
+    <div class="text" data-reveal>
+      <p class="kicker">{t.kicker}</p>
+      <Headline phrases={t.headline} lang={lang} id="h-memory" />
+      <p class="note">{t.body.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
+    </div>
+    <div class="visual">
+      <div class="stage" role="img" aria-label={t.pairAria} data-reveal>
+        <Card id="memory-before" style="--w:47%;--x:2%;--y:8%;--r:-5deg;--ar:400/706" />
+        <Card id="memory-after" style="--w:50%;--x:48%;--y:14%;--r:4deg;--ar:400/706" />
+        <Tape label={t.beforeLabel} style="--x:6%;--y:3%;--w:7rem;--r:-7deg" />
+        <Tape label={t.afterLabel} style="--x:56%;--y:9%;--w:6.6rem;--r:6deg" />
+        <Doodle kind="sparkle" amber style="--x:90%;--y:-1%;--s:1.6rem" />
+      </div>
+    </div>
   </div>
-
-  <p class="note" data-reveal>
-    {t.body[0]}<br />
-    {t.body[1]}<br />
-    {t.body[2]}
-  </p>
 </section>
 
 <style>
-  .pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    width: min(88vw, 34rem);
-    margin: 3.2rem 0 3.6rem;
+  .stage {
+    aspect-ratio: 342 / 346;
+    margin-top: 2.6rem;
   }
-  .frame {
-    margin: 0;
+  @media (max-width: 899px) {
+    /* 1 段のときは 見出し → 絵 → 本文 の順にしたいので、本文を絵の下へ送る */
+    .memory .wrap {
+      display: flex;
+      flex-direction: column;
+    }
+    .memory .text {
+      display: contents;
+    }
+    .memory .visual {
+      order: 1;
+    }
+    .memory :global(.note) {
+      order: 2;
+    }
   }
-  .frame img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 400 / 706;
-    object-fit: cover;
-    border-radius: var(--radius);
-    background: var(--ink-2);
-  }
-  .frame.drawn img {
-    box-shadow: 0 0 0 1px rgba(217, 160, 91, 0.35);
-  }
-  .name {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-    margin-top: 0.8rem;
-    font-size: 0.82rem;
-    letter-spacing: 0.14em;
-    color: var(--paper-60);
-  }
-  .frame.drawn .name {
-    color: var(--amber);
-  }
-  .brush {
-    flex-shrink: 0;
-  }
-  :global(html[lang='en']) .name {
-    letter-spacing: 0.08em;
-  }
-  @media (min-width: 760px) {
-    .pair {
-      gap: 1.6rem;
+  @media (min-width: 900px) {
+    .stage {
+      margin-top: 0;
     }
   }
 </style>

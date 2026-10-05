@@ -1,10 +1,12 @@
 ---
 /**
- * Scene 7 — AYU3 Plus。
- * ●●●●●が★★★★★へ静かに増える。売り込まない。カウントダウンも割引演出もしない。
- * 機能・価格・文言はアプリのPaywall（PlusView）の実物に合わせている。
+ * 場面 9 — AYU3 Plus。
+ * ●●●●●に★★★★★が加わる。売り込まない。カウントダウンも割引演出もしない。
+ * 機能・価格・文言はアプリのPaywall（PlusView）の実物に合わせている。比較表は白い紙 1 枚に書く。
  */
 import { COPY, type Lang } from '../lib/copy';
+import Tape from './Tape.astro';
+import Headline from './Headline.astro';
 
 interface Props {
   lang?: Lang;
@@ -14,187 +16,147 @@ const t = COPY[lang].plus;
 ---
 
 <section class="scene plus" aria-labelledby="h-plus">
-  <div class="marks" data-reveal role="img" aria-label={t.marksAria}>
-    {Array.from({ length: 5 }).map(() => <span class="dot" />)}
-    {
-      Array.from({ length: 5 }).map((_, i) => (
-        <svg
-          class="star"
-          style={`--i:${i}`}
-          viewBox="0 0 24 24"
-          width="11"
-          height="11"
-          aria-hidden="true"
-        >
-          <path
-            fill="currentColor"
-            d="M12 1.8l3.1 6.7 7.1.9-5.2 5 1.4 7.2L12 18l-6.4 3.6 1.4-7.2-5.2-5 7.1-.9z"
-          />
-        </svg>
-      ))
-    }
-  </div>
+  <div class="wrap">
+    <div data-reveal>
+      <div class="marks" role="img" aria-label={t.marksAria}>
+        {Array.from({ length: 5 }).map(() => <span class="dot" />)}
+        {
+          Array.from({ length: 5 }).map(() => (
+            <svg class="star" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M12 1.8l3.1 6.7 7.1.9-5.2 5 1.4 7.2L12 18l-6.4 3.6 1.4-7.2-5.2-5 7.1-.9z" />
+            </svg>
+          ))
+        }
+      </div>
+      <p class="kicker">{t.kicker}</p>
+      <Headline phrases={t.headline} lang={lang} id="h-plus" />
+    </div>
 
-  <p class="kicker" data-reveal>{t.kicker}</p>
-  <h2 class="headline" id="h-plus" data-reveal>{t.headline[0]}</h2>
-
-  <table class="compare" data-reveal aria-label={t.compareAria}>
-    <thead>
-      <tr>
-        <th scope="col"><span class="visually-hidden">{t.compareAria}</span></th>
-        <th scope="col" class="col-free">Free</th>
-        <th scope="col" class="col-plus">Plus</th>
-      </tr>
-    </thead>
-    <tbody>
-      {
-        t.compare.map((r) => (
+    <div class="sheet" data-reveal>
+      <Tape style="--x:36%;--y:-0.8rem;--w:6rem;--r:-3deg" />
+      <table aria-label={t.compareAria}>
+        <thead>
           <tr>
-            <th scope="row">
-              {r.name}
-              {r.detail && <span class="detail">{r.detail}</span>}
-            </th>
-            <td class="col-free">{r.free}</td>
-            <td class="col-plus">{r.plus}</td>
+            <th scope="col"><span class="visually-hidden">{t.featureHeader}</span></th>
+            <th scope="col" class="col">Free</th>
+            <th scope="col" class="col">Plus</th>
           </tr>
-        ))
-      }
-    </tbody>
-  </table>
+        </thead>
+        <tbody>
+          {
+            t.compare.map((r) => (
+              <tr>
+                <th scope="row">
+                  {r.name}
+                  {r.detail && <span class="detail">{r.detail}</span>}
+                </th>
+                <td class="col">{r.free}</td>
+                <td class="col plus-col">{r.plus}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
 
-  <p class="price" data-reveal>
-    {
-      t.price !== null ? (
-        <>
-          <span class="amount num">{t.price}</span>
-          <span class="once">{t.priceLine}</span>
-        </>
-      ) : (
-        <span class="once-only mincho">{t.priceLine}</span>
-      )
-    }
-  </p>
-  <p class="note small" data-reveal>
-    {t.small.map((line, i) => (
-      <>
-        {i > 0 && <br />}
-        {line}
-      </>
-    ))}
-  </p>
+    <p class="price" data-reveal>
+      {t.price !== null && <span class="amount num">{t.price}</span>}
+      <span class:list={['once', { only: t.price === null }]}>{t.priceLine}</span>
+    </p>
+    <p class="fine" data-reveal>{t.small.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
+  </div>
 </section>
 
 <style>
-  .plus {
-    background: var(--ink-2);
-  }
-
   .marks {
     display: flex;
+    justify-content: center;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 2.8rem;
+    gap: 0.45rem;
+    margin-bottom: 1.2rem;
   }
-  .dot {
-    width: 10px;
-    height: 10px;
+  .marks .dot {
+    width: 0.6rem;
+    height: 0.6rem;
     border-radius: 50%;
-    background: var(--amber);
-  }
-  .star {
-    color: var(--amber);
-  }
-  /* 星は点の隣にひとつずつ現れる */
-  html.js [data-reveal].marks .star {
-    opacity: 0;
-    transform: scale(0.5);
-    transition:
-      opacity var(--d-quick) var(--ease),
-      transform var(--d-quick) var(--ease);
-    transition-delay: calc(0.5s + var(--i) * 0.15s);
-  }
-  html.js [data-reveal].marks.on .star {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* Free / Plus の比較表。アプリの Paywall と同じ行を、同じ静けさで並べる。
-     Plus 列だけが琥珀に灯る（売り込みの装飾はしない）。 */
-  .compare {
-    margin: 3rem 0 2.8rem;
-    width: min(100%, 26rem);
-    border-collapse: collapse;
-    font-size: 0.95rem;
-  }
-  .compare th,
-  .compare td {
-    padding: 1.05rem 0.2rem;
-    border-bottom: 1px solid var(--paper-08);
-    font-weight: 400;
-  }
-  .compare thead th {
-    padding-top: 0;
-    color: var(--paper-60);
-    letter-spacing: 0.06em;
-  }
-  .compare tbody th {
-    text-align: left;
-    color: var(--paper-60);
-    letter-spacing: 0.06em;
-  }
-  /* 行名の補足（「（特別なエフェクト）」）は改行して小さく。アプリの Paywall と同じ見せ方 */
-  .compare .detail {
+    background: var(--ink);
     display: block;
-    font-size: 0.8em;
-    color: var(--paper-45);
-    letter-spacing: 0.04em;
   }
-  .compare .col-free,
-  .compare .col-plus {
-    width: 3.6rem;
-    text-align: center;
-    letter-spacing: 0.04em;
-    /* 「ときどき届く」「いつでも」が語の途中で折れないように（狭い画面では行名の側が折れる） */
-    white-space: nowrap;
-  }
-  .compare td.col-free {
-    color: var(--paper-60);
-  }
-  .compare td.col-plus {
+  .marks .star {
     color: var(--amber);
   }
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+  /* 白い紙 1 枚（すこしだけ傾ける） */
+  .sheet {
+    position: relative;
+    background: var(--sheet);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    padding: 1.6rem 1.2rem 1.3rem;
+    margin-top: 2.6rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  thead th {
+    font-family: var(--hand);
+    font-weight: 400;
+    font-size: 1rem;
+    color: var(--brown);
+    padding: 0 0 0.5rem;
+  }
+  tbody th {
+    font-weight: 400;
+    text-align: left;
+  }
+  tbody th,
+  tbody td {
+    padding: 0.72rem 0.2rem;
+    border-top: 1px solid var(--ink-14);
+    line-height: 1.5;
+  }
+  .col {
+    text-align: center;
+    width: 4.8rem;
     white-space: nowrap;
   }
-
+  html[lang='en'] .col {
+    width: 5.4rem;
+    white-space: normal;
+    font-size: 0.82rem;
+  }
+  .plus-col {
+    color: var(--amber-ink);
+    font-weight: 600;
+  }
+  .detail {
+    color: var(--ink-55);
+    font-size: 0.75rem;
+    display: block;
+  }
   .price {
-    display: flex;
-    align-items: baseline;
-    gap: 0.2rem;
+    text-align: center;
+    margin-top: 1.8rem;
+    font-family: var(--hand);
+    line-height: 1.3;
   }
   .amount {
-    font-family: var(--mincho);
-    font-size: 1.9rem;
-    letter-spacing: 0.05em;
-    font-variant-numeric: tabular-nums;
+    font-size: 2rem;
   }
   .once {
-    color: var(--paper-70);
-    font-size: 0.95rem;
+    font-size: 1rem;
+    color: var(--brown);
+    margin-left: 0.3rem;
   }
-  /* 金額を出さない言語では、一度きりであることだけを静かに主役にする */
-  .once-only {
-    font-size: 1.45rem;
-    letter-spacing: 0.05em;
+  .once.only {
+    font-size: 1.5rem;
+    color: var(--ink);
+    margin-left: 0;
   }
-  .small {
-    margin-top: 1.6rem;
-    font-size: 0.84rem;
-    color: var(--paper-60);
+  @media (min-width: 900px) {
+    .plus .wrap {
+      max-width: 30rem;
+    }
   }
 </style>

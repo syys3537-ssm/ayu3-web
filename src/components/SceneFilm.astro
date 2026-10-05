@@ -1,133 +1,107 @@
 ---
 /**
- * Scene 4 — 毎日が、1本の映画に。
- * 別のユーザー（男性ペルソナ）の同じ日が、切れ目のない1本のフィルムになって
- * スクロールに合わせて流れていく（pinned・進行はmain.ts）。
- * ペルソナを混ぜないのはストアスクショと同じ作法（シーン3は女性の1日）。
- * 日付・時刻の載せ方はアプリのリールの規則に従う:
- * 「日付の変わり目の1本目に日付、2時間以上あいたら時刻だけ」。
+ * 場面 5 — つなげたら、映画。
+ * 5 本の記録が横にひと続き。スクロールに合わせて帯が流れる（main.ts の data-progress="film"）。
+ *
+ * 決まり（docs/REDESIGN_PLAN.md §7）: main.ts は [data-strip] の**親**を表示窓として帯を translate する。
+ * だから「窓（.film-window）」と「帯（.strip）」を分ける。JS なし・reduced motion では窓を横スクロールにして、
+ * 帯は動かさない（手で送れる）。広い画面では 5 枚が収まるので動かない。
  */
-import { withBase } from '../lib/site';
-import { MAN_DAY } from '../lib/moments';
 import { COPY, type Lang } from '../lib/copy';
+import { KIDS_FILM } from '../lib/moments';
+import Card from './Card.astro';
+import Doodle from './Doodle.astro';
+import Headline from './Headline.astro';
 
 interface Props {
   lang?: Lang;
 }
 const { lang = 'ja' } = Astro.props;
 const t = COPY[lang].film;
+const ROT = [-3, 2, -2, 3, -2];
 ---
 
-<section class="filmscene" data-progress="film" data-pin aria-labelledby="h-film">
-  <div class="pin">
-    <p class="kicker" data-reveal>{t.kicker}</p>
-    <h2 class="headline" id="h-film" data-reveal>{t.headline[0]}</h2>
-
-    <div class="film-wrap" data-reveal>
-      <div class="film" data-strip>
-        {
-          MAN_DAY.map((m, i) => (
-            <figure class="frame">
-              <picture>
-                <source srcset={withBase(`media/${m.id}-480w.avif`)} type="image/avif" />
-                <img
-                  src={withBase(`media/${m.id}-480w.jpg`)}
-                  alt={m.alt[lang]}
-                  width="480"
-                  height="853"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </picture>
-              <figcaption class="sig mincho">{i === 0 ? `8/7  ${m.time}` : m.time}</figcaption>
-            </figure>
-          ))
-        }
-      </div>
+<section class="scene film" data-progress="film" aria-labelledby="h-film">
+  <div class="wrap">
+    <div data-reveal>
+      <p class="kicker">{t.kicker}</p>
+      <Headline phrases={t.headline} lang={lang} id="h-film" />
     </div>
-
-    <p class="note" data-reveal>
-      {t.body[0]}<br />
-      {t.body[1]}
-    </p>
+  </div>
+  <div class="film-window" role="group" aria-label={t.aria} tabindex="0" data-reveal>
+    <div class="strip" data-strip>
+      {
+        KIDS_FILM.map((m, i) => (
+          <Card
+            id={m.id}
+            w={m.w}
+            sig={m.sig}
+            alt={m.alt[lang]}
+            class="flow"
+            style={`--r:${ROT[i]}deg${m.pos ? `;--pos:${m.pos}` : ''}`}
+          />
+        ))
+      }
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="foot" data-reveal>
+      <Doodle kind="squiggle" amber style="--x:46%;--y:0%;--s:min(9rem, 46%)" />
+      <span class="handnote end" style="--x:4%;--y:46%;--r:-2deg">{t.note}</span>
+      <Doodle kind="heart" style="--x:8%;--y:6%;--s:1.8rem" />
+      <Doodle kind="heart" amber style="--x:20%;--y:44%;--s:1.2rem" />
+    </div>
+    <p class="note" data-reveal>{t.body.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
   </div>
 </section>
 
 <style>
-  .filmscene {
-    height: 340vh;
+  /* 窓: 既定は手で横スクロールできる（JS なし・reduced motion）。JS が動かすときだけ隠す */
+  .film-window {
+    margin: 2.2rem -1.5rem 0;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
-  .pin {
-    position: sticky;
-    top: 0;
-    min-height: 100svh;
+  .film-window::-webkit-scrollbar {
+    display: none;
+  }
+  .strip {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 3rem 0;
-    overflow: hidden;
-  }
-
-  .film-wrap {
-    width: 100%;
-    margin: 3rem 0 2.6rem;
-    /* フィルムの上下の縁 */
-    border-top: 1px solid var(--paper-08);
-    border-bottom: 1px solid var(--paper-08);
-    padding: 10px 0;
-    overflow: hidden;
-  }
-  .film {
-    display: flex;
-    gap: 4px;
+    gap: 0.9rem;
     width: max-content;
-    padding-inline: 1.5rem;
+    padding: 1.4rem 1.5rem 1.8rem;
     will-change: transform;
   }
-  .frame {
+  .strip :global(.card) {
+    width: min(46vw, 12rem);
+    flex: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .film-window {
+      overflow: hidden;
+    }
+  }
+  .foot {
     position: relative;
-    flex: 0 0 auto;
+    height: 4rem;
   }
-  .frame img {
-    height: min(52vh, 470px);
-    width: auto;
-    border-radius: 2px;
-    background: var(--ink-2);
+  .note {
+    margin-top: 1.2rem;
   }
-  .sig {
-    position: absolute;
-    left: 0.85rem;
-    bottom: 0.7rem;
-    font-size: 0.95rem;
-    letter-spacing: 0.08em;
-    color: var(--paper-85);
-    font-variant-numeric: tabular-nums;
-    white-space: pre;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .filmscene {
-      height: auto;
+  @media (min-width: 900px) {
+    .film-window {
+      margin: 2.2rem auto 0;
+      max-width: 62rem;
     }
-    .pin {
-      position: static;
+    .strip {
+      margin: 0 auto;
+      gap: 1.2rem;
     }
-    .film-wrap {
-      overflow-x: auto;
+    .strip :global(.card) {
+      width: 10.6rem;
     }
-    .film {
-      transform: none !important;
+    .film .wrap {
+      max-width: 40rem;
     }
-  }
-  html.no-js .filmscene {
-    height: auto;
-  }
-  html.no-js .pin {
-    position: static;
-  }
-  html.no-js .film-wrap {
-    overflow-x: auto;
   }
 </style>

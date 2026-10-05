@@ -1,0 +1,42 @@
+---
+/**
+ * 手描きの印（飾り。読み上げない）。形は App Store スクリーンショット B 案の parts.tsx と同じ path。
+ * 位置と大きさは --x --y --s --r（global.css の .doodle）。
+ */
+interface Props {
+  kind: 'sparkle' | 'heart' | 'arrow' | 'squiggle' | 'lock';
+  amber?: boolean;
+  style?: string;
+}
+const { kind, amber = false, style } = Astro.props;
+const VIEW = {
+  sparkle: '0 0 100 100',
+  heart: '0 0 100 100',
+  arrow: '0 0 120 60',
+  squiggle: '0 0 200 40',
+  lock: '0 0 100 100',
+} as const;
+---
+
+<svg class:list={['doodle', { amber }]} viewBox={VIEW[kind]} style={style} aria-hidden="true" focusable="false">
+  {kind === 'sparkle' && <path d="M50 4 C54 34 66 46 96 50 C66 54 54 66 50 96 C46 66 34 54 4 50 C34 46 46 34 50 4 Z" />}
+  {kind === 'heart' && <path d="M50 88 C20 66 6 50 8 32 C10 16 30 8 44 20 L50 26 L56 20 C70 8 90 16 92 32 C94 50 80 66 50 88 Z" />}
+  {
+    kind === 'arrow' && (
+      <>
+        <path d="M6 50 C30 10 70 6 110 22" />
+        <path d="M92 8 L112 22 L90 34" />
+      </>
+    )
+  }
+  {kind === 'squiggle' && <path d="M4 24 C24 4 34 4 50 24 S76 44 96 24 S122 4 142 24 S168 44 196 20" />}
+  {
+    kind === 'lock' && (
+      <>
+        <rect x="18" y="44" width="64" height="48" rx="10" />
+        <path d="M32 44 V32 C32 18 42 10 50 10 C58 10 68 18 68 32 V44" />
+        <circle cx="50" cy="66" r="5" fill="currentColor" stroke="none" />
+      </>
+    )
+  }
+</svg>

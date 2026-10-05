@@ -1,0 +1,63 @@
+---
+/**
+ * 写真カード（白フチ・角丸・影・傾き・署名）。App Store スクリーンショット B 案の Card と同じ見た目。
+ * 位置と傾きは CSS 変数（--x --y --w --r --ar --pos）を style で渡す。見た目の CSS は global.css の .card。
+ *
+ * 決まり（docs/REDESIGN_PLAN.md §7）: 出現の data-reveal はこの要素に付けない（傾きが消える）。
+ * 傾かない入れ物（.stage など）に付け、カードは入れ物の .on を受けて置かれる。
+ * class / style / data-* は根の要素にそのまま渡る。
+ */
+import { withBase } from '../lib/site';
+import sizes from '../lib/media.json';
+
+interface Props {
+  /** public/media の名前（`-480w.avif` の手前まで）。省くと slot の中身（動画など）だけを入れる */
+  id?: string;
+  w?: 320 | 480 | 720;
+  /** もう 1 つ小さい幅も用意してあるとき（srcset で出し分ける）。sizes と一緒に渡す */
+  also?: 320 | 480;
+  sizes?: string;
+  alt?: string;
+  sig?: string;
+  eager?: boolean;
+  class?: string;
+  style?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+const { id, w = 480, also, sizes: sizesAttr, alt = '', sig, eager = false, class: className, ...rest } = Astro.props;
+const table = sizes as Record<string, number[]>;
+// 幅つきの名前（w1-480w）が基本。幅を持たない素材（memory-before など）は名前そのまま
+const name = id ? (table[id] ? id : `${id}-${w}w`) : undefined;
+const dims = name ? table[name] : undefined;
+const small = id && also && table[`${id}-${also}w`] ? `${id}-${also}w` : undefined;
+const srcset = (ext: string) =>
+  small ? `${withBase(`media/${small}.${ext}`)} ${also}w, ${withBase(`media/${name}.${ext}`)} ${w}w` : withBase(`media/${name}.${ext}`);
+if (name && !dims) throw new Error(`Card: public/media に ${name} がありません（scripts/prepare-assets.sh）`);
+---
+
+<figure class:list={['card', className]} {...rest}>
+  <div class="mat">
+    <div class="photo">
+      {
+        name && dims && (
+          <picture>
+            <source srcset={srcset('avif')} sizes={small ? sizesAttr : undefined} type="image/avif" />
+            <img
+              src={withBase(`media/${name}.jpg`)}
+              srcset={small ? srcset('jpg') : undefined}
+              sizes={small ? sizesAttr : undefined}
+              alt={alt}
+              width={dims[0]}
+              height={dims[1]}
+              loading={eager ? 'eager' : 'lazy'}
+              decoding="async"
+              fetchpriority={eager ? 'high' : undefined}
+            />
+          </picture>
+        )
+      }
+      <slot />
+      {sig && <span class="sig" aria-hidden="true">{sig}</span>}
+    </div>
+  </div>
+</figure>

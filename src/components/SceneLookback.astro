@@ -1,0 +1,67 @@
+---
+/**
+ * 場面 8 — 見返すと、なつかしい。
+ * 2 年前の今日 ↔ きょう。App Store スクリーンショット B 案の 5 枚目と同じ 2 枚（場面 5 と同じ時間軸）。
+ */
+import { COPY, type Lang } from '../lib/copy';
+import Card from './Card.astro';
+import Tape from './Tape.astro';
+import Doodle from './Doodle.astro';
+import Headline from './Headline.astro';
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = 'ja' } = Astro.props;
+const t = COPY[lang].lookback;
+---
+
+<section class="scene lookback split flip" aria-labelledby="h-lookback">
+  <div class="wrap">
+    <div class="text" data-reveal>
+      <Headline phrases={t.headline} lang={lang} id="h-lookback" />
+      <p class="note">{t.body.map((line, i) => <>{i > 0 && <br />}{line}</>)}</p>
+    </div>
+    <div class="visual">
+      <div class="stage" role="img" aria-label={t.pairAria} data-reveal>
+        <Card id="k1" sig="2024/10/3 13:02" class="old" style="--w:47%;--x:2%;--y:6%;--r:-7deg;--pos:center 70%" />
+        <Card id="k2" sig="2026/10/3 16:30" style="--w:52%;--x:45%;--y:20%;--r:5deg;--pos:center 40%" />
+        <Tape label={t.ago} style="--x:9%;--y:2%;--w:5.8rem;--r:-8deg" />
+        <Tape label={t.today} style="--x:62%;--y:16%;--w:4.8rem;--r:6deg" />
+        <Doodle kind="heart" style="--x:84%;--y:0%;--s:1.9rem" />
+        <Doodle kind="heart" amber style="--x:93%;--y:11%;--s:1.2rem" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stage {
+    aspect-ratio: 342 / 400;
+    margin-top: 2.6rem;
+  }
+  /* 2 年前の 1 枚は、すこし色あせて見せる（ストアの 5 枚目と同じ） */
+  .stage :global(.card.old img) {
+    filter: sepia(0.35) contrast(0.95);
+  }
+  @media (max-width: 899px) {
+    .lookback .wrap {
+      display: flex;
+      flex-direction: column;
+    }
+    .lookback .text {
+      display: contents;
+    }
+    .lookback .visual {
+      order: 1;
+    }
+    .lookback :global(.note) {
+      order: 2;
+    }
+  }
+  @media (min-width: 900px) {
+    .stage {
+      margin-top: 0;
+    }
+  }
+</style>
