@@ -5,6 +5,9 @@
  */
 import { APP_STORE_URL, PRIVACY_URL, withBase } from '../lib/site';
 import { COPY, type Lang } from '../lib/copy';
+import { KEEPSAKE } from '../lib/moments';
+import Card from './Card.astro';
+import Tape from './Tape.astro';
 import Doodle from './Doodle.astro';
 import Headline from './Headline.astro';
 
@@ -20,6 +23,10 @@ const sw = COPY[lang].langSwitch;
   <div class="wrap">
     <div data-reveal>
       <Headline phrases={t.headline} lang={lang} id="h-end" />
+    </div>
+    <div class="stage keepsake" data-reveal>
+      <Card id={KEEPSAKE.id} w={KEEPSAKE.w} sig={KEEPSAKE.sig} alt={KEEPSAKE.alt[lang]} style="--w:62%;--x:19%;--y:4%;--r:-3deg;--ar:2/2.9" />
+      <Tape style="--x:36%;--y:1%;--w:6.6rem;--r:-4deg" />
     </div>
     <div class="pills" data-reveal>
       <ul>
@@ -62,9 +69,14 @@ const sw = COPY[lang].langSwitch;
   .end {
     padding-bottom: 3rem;
   }
+  /* ストアの 6 枚目と同じ 1 枚（2026-10-06 ユーザー要望） */
+  .keepsake {
+    aspect-ratio: 342 / 330;
+    margin-top: 2rem;
+  }
   .pills {
     position: relative;
-    margin: 2.4rem 0 0 1rem;
+    margin: 1.2rem 0 0 1rem;
   }
   .pills ul {
     list-style: none;

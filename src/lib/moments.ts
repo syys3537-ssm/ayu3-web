@@ -65,3 +65,12 @@ export const LOOKS: [Moment, Moment, Moment, Moment, Moment] = [
   { id: 'look-sepia', w: 480, sig: '2026/9/6 23:10', alt: { ja: '夜のソファで開いた本', en: 'An open book on the sofa at night' } },
   { id: 'look-toy', w: 480, sig: '2026/9/7 15:33', alt: { ja: '公園を走る子ども', en: 'A child running in the park' } },
 ];
+
+/** 終幕「記録は、あなたのもの。」の 1 枚（ストアの 6 枚目と同じ） */
+export const KEEPSAKE: Moment = {
+  id: 'w-accessory',
+  w: 480,
+  sig: '2026/9/8 8:40',
+  alt: { ja: 'お店でピアスを手に取る手元', en: 'Holding up a pair of earrings in a shop' },
+};
+

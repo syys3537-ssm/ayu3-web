@@ -56,6 +56,9 @@ card "$PAT/m4.jpg" m4 320            # 土 キャンプ
 card "$PAT/m3.jpg" m3 320            # 日 公園
 card "$PAT/m4.jpg" m4 480            # ヒーローの脇
 
+# 終幕「記録は、あなたのもの。」（ストアの 6 枚目と同じ、ピアスを手に取る手元）
+card "$PAT/gen/w_accessory.jpg" w-accessory 480
+
 # 子ども（場面 5「つなげたら、映画。」・場面 8「見返すと、なつかしい。」・ヒーローの脇。掲載はユーザー了承 2026-10-05）
 for k in k1 k2 k3 k4 k5; do card "$PAT/kids/$k.jpg" "$k" 480; done
 
