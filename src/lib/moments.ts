@@ -55,13 +55,13 @@ export const KIDS_FILM: Moment[] = [
 
 /**
  * 仕上がり 5 枚。アプリのエンジンで描いた実物で、**1 枚ずつ別の写真**（ストアの 4 枚目と同じ考え方）。
- * 順番は copy の finish.names と同じ（そのまま / あたたかい記憶 / モノクロ / セピア / トイカメラ）。
+ * 順番は copy の finish.names と同じ（そのまま / あたたかい記憶 / ひだまり / セピア / トイカメラ。モノクロは 2026-10-07 に引退）。
  * alt は場面の説明（仕上がりの名前は SceneFinish が前に付ける）。
  */
 export const LOOKS: [Moment, Moment, Moment, Moment, Moment] = [
   { id: 'look-original', w: 480, sig: '2026/9/3 9:40', alt: { ja: '鏡の前で今日の服を撮る', en: 'An outfit check in the mirror' } },
   { id: 'look-warm', w: 480, sig: '2026/9/8 20:05', pos: 'center 30%', alt: { ja: '乾杯の笑顔', en: 'A smile over a toast' } },
-  { id: 'look-mono', w: 480, sig: '2026/9/1 9:02', alt: { ja: '朝の机とキーボード', en: 'A desk and keyboard in the morning' } },
+  { id: 'look-hidamari', w: 480, sig: '2026/9/1 10:02', alt: { ja: '窓辺の机とキーボード', en: 'A desk and keyboard by the window' } },
   { id: 'look-sepia', w: 480, sig: '2026/9/6 23:10', alt: { ja: '夜のソファで開いた本', en: 'An open book on the sofa at night' } },
   { id: 'look-toy', w: 480, sig: '2026/9/7 15:33', alt: { ja: '公園を走る子ども', en: 'A child running in the park' } },
 ];

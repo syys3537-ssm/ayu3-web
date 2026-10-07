@@ -64,11 +64,11 @@ for k in k1 k2 k3 k4 k5; do card "$PAT/kids/$k.jpg" "$k" 480; done
 
 # ---- 仕上がり 5 枚（場面 6）: アプリのエンジンで描いた実物。**1 枚ずつ別の写真**（ストアの 4 枚目と同じ考え方。
 #      2026-10-05 ユーザー指摘: 同じ自撮りが 4 枚並ぶとバランスが悪い）。
-#      そのまま = コーデ w2 / あたたかい記憶 = 乾杯 w4 / モノクロ = 机 m2 / セピア = 夜のソファ w5 / トイカメラ = 公園 m3（1.5.0）。
+#      そのまま = コーデ w2 / あたたかい記憶 = 乾杯 w4 / ひだまり = 机 m2（2026-10-07 モノクロの引退で差し替え）/ セピア = 夜のソファ w5 / トイカメラ = 公園 m3（1.5.0）。
 #      元画像は ../03sec の NewEffectPreviewHarness で描いて patterns/looks/ に置いてある ----
 card "$PAT/w2.jpg" look-original 480
 card "$PAT/looks/w4-warmMemory.jpg" look-warm 480
-card "$PAT/looks/m2-monochrome.jpg" look-mono 480
+card "$PAT/looks/m2-softDaylight.jpg" look-hidamari 480
 card "$PAT/looks/w5-sepia.jpg" look-sepia 480
 card "$PAT/looks/m3-toycamera.jpg" look-toy 480
 

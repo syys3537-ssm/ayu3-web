@@ -60,7 +60,7 @@ export interface SceneCopy {
     kicker: string;
     headline: Phrases;
     sub: string;
-    /** アプリのエフェクト表示名（そのまま / あたたかい記憶 / モノクロ / セピア / トイカメラ） */
+    /** アプリのエフェクト表示名（そのまま / あたたかい記憶 / ひだまり / セピア / トイカメラ） */
     names: [string, string, string, string, string];
     /** 新しい仕上がりに貼るテープ。空文字にすると出ない（次の機能版で外す） */
     newLabel: string;
@@ -173,7 +173,7 @@ export const COPY: Record<Lang, SceneCopy> = {
       kicker: '開くまで、わからない',
       headline: ['色は、', 'おまかせ。'],
       sub: '明るさや時間に合わせて、勝手に仕上がる',
-      names: ['そのまま', 'あたたかい記憶', 'モノクロ', 'セピア', 'トイカメラ'],
+      names: ['そのまま', 'あたたかい記憶', 'ひだまり', 'セピア', 'トイカメラ'],
       newLabel: 'あたらしい',
       altPrefix: '仕上がり',
       body: [
@@ -303,7 +303,7 @@ export const COPY: Record<Lang, SceneCopy> = {
       kicker: 'You won’t know until you watch.',
       headline: ['The look?', 'Automatic.'],
       sub: 'Matched to the light and time of day',
-      names: ['Original', 'Warm memory', 'Monochrome', 'Sepia', 'Toy Camera'],
+      names: ['Original', 'Warm memory', 'Sunlit', 'Sepia', 'Toy Camera'],
       newLabel: 'New',
       altPrefix: 'A clip with the finish',
       body: [
