@@ -5,7 +5,7 @@
 
 ## 前提
 
-- Astro 5 の静的サイト。実行時の依存は astro のみ（開発依存に型検査の `@astrojs/check` `typescript`）。素の CSS（`src/styles/global.css` の CSS 変数がデザイントークン）
+- Astro 7 の静的サイト（Node 22.23.4 以上）。実行時の依存は astro のみ（開発依存に型検査の `@astrojs/check` `typescript`）。素の CSS（`src/styles/global.css` の CSS 変数がデザイントークン）
 - **デザインは「紙のスクラップ帳」**（2026-10-05〜。App Store スクリーンショット B 案と同じ文法: 紙の地・白フチの写真カード・テープ・手書き Yomogi）。
   色は墨・紙・琥珀・茶と録画の赤（**赤は録画ボタンだけ**）。部品は `Card` / `Tape` / `Doodle` / `Headline`。
   **出現の `data-reveal` は傾かない入れ物に付ける**（カード自身に付けると傾きが消える）。スクロール連動は `main.ts` の `dots` / `days` / `film`（`film` は窓 `.film-window` と帯 `[data-strip]` を分ける）

@@ -14,12 +14,14 @@ App Store のスクリーンショット（B 案「スクラップ」）と同�
 
 ## 技術構成
 
-- [Astro 5](https://astro.build)（静的出力・依存はastroのみ）
+- [Astro 7](https://astro.build)（静的出力・依存はastroのみ）
 - 素のCSS（design tokenはCSS変数。`src/styles/global.css`）
 - 最小限のvanilla JS（`src/scripts/main.ts` — 出現・スクロール進行・動画制御のみ）
 - GitHub Pages + GitHub Actions 自動デプロイ
 
 ## ローカル開発
+
+Node 22.23.4 以上が要る（Astro 7。公開の GitHub Actions は 24）。
 
 ```bash
 npm install

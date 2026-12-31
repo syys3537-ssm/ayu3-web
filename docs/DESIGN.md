@@ -123,7 +123,7 @@ Webでも同じ思想で、上記写真から ffmpeg で3秒のH.264クリップ
 
 ## 6. 技術構成
 
-- Astro 5（静的・単一ページ + プライバシー等へのリンク）・TypeScript・素のCSS
+- Astro 7（静的・単一ページ + プライバシー等へのリンク）・TypeScript・素のCSS
 - JSは (a) IntersectionObserver での出現制御 (b) シーン4のscroll progress
   (c) 動画の遅延読み込み/再生制御 のみ。フレームワークなし・依存はastroのみ
 - GitHub Pages: `withastro/action` によるworkflow、`base` 設定、main push で自動deploy
